@@ -1,0 +1,32 @@
+export const pricingPlans = [
+  {
+    id: 1,
+    name: 'Basic Plan',
+    icon: 'bi-person-fill',
+    price: '$59',
+    period: '/monthly',
+    features: ['Market Research', 'Content Marketing', 'Marketing Strategy', 'Public Relations', 'Video Production'],
+    buttonText: 'Make Order',
+    href: '/contact',
+  },
+  {
+    id: 2,
+    name: 'Advanced Plan',
+    icon: 'bi-lightning-charge-fill',
+    price: '$79',
+    period: '/monthly',
+    features: ['Market Research', 'Content Marketing', 'Marketing Strategy', 'Public Relations', 'Video Production'],
+    buttonText: 'Make Order',
+    href: '/contact',
+  },
+  {
+    id: 3,
+    name: 'Premium Plan',
+    icon: 'bi-star-fill',
+    price: '$99',
+    period: '/monthly',
+    features: ['Market Research', 'Content Marketing', 'Marketing Strategy', 'Public Relations', 'Video Production'],
+    buttonText: 'Make Order',
+    href: '/contact',
+  },
+];

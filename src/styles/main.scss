@@ -1,0 +1,24 @@
+// Vendor styles (installed from npm)
+@import 'bootstrap/dist/css/bootstrap.min.css';
+// Swiper styles removed – no live page uses the slider (template files only)
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+// FontAwesome removed (Bootstrap Icons cover every icon used)
+
+// Scroll animations (scrollCue keyframes)
+@import '../assets/scss/scrollcue';
+@import '../assets/scss/magnific-popup';
+
+// Original Sana theme (SCSS source – edit variables in assets/scss/helpers/_variables.scss)
+@import '../assets/scss/theme';
+
+// React-specific additions (lightbox, theme switcher…)
+@import './react-additions';
+
+// KPRS home page and effects
+@import './kprs';
+
+// KPRS inner pages (Power Transformer, Process, Services, Contact)
+@import './pages';
+
+// Glassmorphism – home + KPRS inner pages (body.is-glass)
+@import './glass';

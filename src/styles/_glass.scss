@@ -1,0 +1,229 @@
+// -------------------------------------------------------------
+// Glassmorphism – HOME + INNER PAGES (body.is-glass, set by useGlassPage)
+// Frosted white surfaces: reduced-opacity white, backdrop blur + saturation,
+// soft white borders with a top highlight, and subtle shadows.
+// Layout, content, colours and typography are unchanged.
+// -------------------------------------------------------------
+
+$glass-shadow: 0 10px 40px -14px rgba(15, 35, 75, 0.2);
+$glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+
+/// Frosted glass surface. $a = white opacity (0–1).
+@mixin glass($a: 0.5, $blur: 20px) {
+  background: linear-gradient(135deg, rgba(255, 255, 255, $a + 0.12) 0%, rgba(255, 255, 255, $a - 0.08) 100%);
+  -webkit-backdrop-filter: blur(var(--glass-blur, #{$blur})) saturate(170%);
+  backdrop-filter: blur(var(--glass-blur, #{$blur})) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: $glass-shadow, $glass-highlight;
+  // Browsers without backdrop-filter: fall back to a more opaque surface
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: rgba(255, 255, 255, 0.9);
+  }
+}
+
+// ---------- Light backdrop that the glass frosts over (home page only) ----------
+// Soft blue-white base + faint blueprint grid + a few brand-colour light patches.
+// The grid lines look crisp on the page and blurred behind every glass surface,
+// which is what makes the frosted effect readable on a light design.
+@keyframes k-glass-drift-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(6vw, 5vh, 0) scale(1.1); } }
+@keyframes k-glass-drift-b { from { transform: translate3d(0, 0, 0) scale(1.05); } to { transform: translate3d(-6vw, -4vh, 0) scale(0.95); } }
+
+.k-glass-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, #f8fafd 0%, #eef3fa 100%);
+}
+.k-glass-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba($logo-blue, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba($logo-blue, 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 40%, transparent 100%);
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 40%, transparent 100%);
+}
+.k-glass-blob {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+.k-glass-blob-1 {
+  top: -8vh;
+  left: -6vw;
+  width: 42vw;
+  height: 42vw;
+  background: radial-gradient(circle, rgba($logo-blue, 0.28) 0%, rgba($logo-blue, 0) 68%);
+  animation: k-glass-drift-a 32s ease-in-out infinite alternate;
+}
+.k-glass-blob-2 {
+  top: 28vh;
+  right: -8vw;
+  width: 38vw;
+  height: 38vw;
+  background: radial-gradient(circle, rgba($logo-orange, 0.18) 0%, rgba($logo-orange, 0) 68%);
+  animation: k-glass-drift-b 38s ease-in-out infinite alternate;
+}
+.k-glass-blob-3 {
+  bottom: -12vh;
+  left: 22vw;
+  width: 46vw;
+  height: 46vw;
+  background: radial-gradient(circle, rgba($logo-blue-light, 0.26) 0%, rgba($logo-blue-light, 0) 68%);
+  animation: k-glass-drift-b 44s ease-in-out infinite alternate;
+}
+@media (max-width: 767.98px) {
+  .k-glass-blob-1 { width: 90vw; height: 90vw; }
+  .k-glass-blob-2 { width: 80vw; height: 80vw; }
+  .k-glass-blob-3 { width: 95vw; height: 95vw; }
+  .k-glass-grid { background-size: 40px 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-glass-blob { animation: none; }
+}
+
+$home-text: #111111; // black body text on the home page (was grey)
+
+.theme-light.is-glass {
+  background: #f8fafd;
+
+  // ---------- Text: grey → black ----------
+  color: $home-text;
+  .k-lead, .k-hs-blurb, .k-hs-stars span, .k-hs-counter small, .k-deck-status small,
+  .k-chapter-title, .k-chapter-count small, .k-testimonial-card figcaption small,
+  .k-stat-label, .k-product-body p, .k-service-body p, .k-process-text p, .k-footer p,
+  .k-footer-contact a, .k-footer-links a, .k-footer-sep, .k-tcard-head small, .k-tcard-stats {
+    color: $home-text;
+  }
+  .k-footer-contact a:hover, .k-footer-links a:hover { color: $logo-blue; }
+
+  // lighter blur on small screens (smoother scrolling on phones)
+  @media (max-width: 767.98px) { --glass-blur: 10px; }
+
+  // ---------- Header ----------
+  .header.is-scrolled {
+    @include glass(0.66, 18px);
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
+  @media (min-width: 992px) {
+    .header .header-menu { @include glass(0.38, 16px); }
+  }
+  @media (max-width: 991.98px) {
+    .header .header-menu { @include glass(0.78, 18px); }
+    .header .menu-toggle { @include glass(0.45, 12px); }
+  }
+
+  // ---------- Hero floating elements ----------
+  .k-hs-chip, a.k-hs-ghost, .k-iso, .k-mark-card, .k-hs-controls, .k-seal-caption {
+    @include glass(0.66, 16px);
+  }
+
+  // ---------- Shared surfaces ----------
+  .k-panel { @include glass(0.34, 14px); }
+  .k-eyebrow { border: 1px solid rgba($logo-blue, 0.1); }
+
+  // Welcome
+  .k-floating-badge { @include glass(0.66, 16px); }
+  .k-stats { @include glass(0.4, 12px); }
+  .k-stat + .k-stat { border-left-color: rgba(15, 35, 75, 0.08); }
+  @media (max-width: 991.98px) { .k-stat:nth-child(n + 3) { border-top-color: rgba(15, 35, 75, 0.08); } }
+
+  // Products
+  .k-spotlight {
+    @include glass(0.42, 12px);
+    &:hover { border-color: rgba($logo-blue, 0.25); box-shadow: $shadow-hover, $glass-highlight; }
+  }
+  // stacked deck cards: nearly opaque so the pile underneath doesn't muddy the top card
+  .k-deck .k-spotlight { background: linear-gradient(135deg, rgba(255, 255, 255, 0.97), rgba(255, 255, 255, 0.9)); }
+  .k-product-img { background: rgba(241, 245, 249, 0.55); }
+  .k-product-visual {
+    background:
+      radial-gradient(circle at 50% 35%, rgba($logo-blue, 0.12), transparent 60%),
+      rgba(241, 245, 249, 0.45);
+  }
+  .k-product-index, .k-process-step-tag { @include glass(0.72, 10px); }
+  .k-product-standards span { @include glass(0.7, 8px); border-color: rgba($logo-blue, 0.2); box-shadow: none; }
+
+  // Process
+  .k-step {
+    @include glass(0.38, 10px);
+    &:hover { border-color: rgba($logo-blue, 0.3); }
+    &.is-active {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.6));
+      border-color: rgba($logo-blue, 0.35);
+      box-shadow: 0 14px 30px -14px rgba($logo-blue, 0.4), $glass-highlight;
+    }
+  }
+  .k-step-num { background: rgba(241, 245, 249, 0.8); }
+  .k-process-detail { @include glass(0.46, 14px); }
+  .k-chapter-tab {
+    @include glass(0.5, 12px);
+    &:hover { border-color: rgba($logo-blue, 0.3); }
+    &.is-active {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(238, 244, 253, 0.8));
+      border-color: rgba($logo-blue, 0.4);
+      box-shadow: 0 12px 26px -14px rgba($logo-blue, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+  }
+  .k-chapter-nav button {
+    @include glass(0.75, 8px);
+    &:hover { background: $logo-orange; border-color: $logo-orange; color: white; }
+  }
+  .k-process-media { background: rgba(241, 245, 249, 0.5); }
+
+  // Services
+  .k-service-card {
+    @include glass(0.32, 12px);
+    &:hover { background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.58)); }
+  }
+  .k-service-icon { @include glass(0.8, 10px); }
+
+  // Clients – logos sit on frosted tiles; multiply drops each logo's white box
+  .k-client-logo {
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 6px 18px -12px rgba(15, 35, 75, 0.25);
+  }
+
+  // Testimonials
+  .k-testimonial-card { @include glass(0.58, 14px); }
+
+  // ---------- Footer ----------
+  .k-footer-card { @include glass(0.36, 14px); }
+  .k-socials a {
+    @include glass(0.45, 8px);
+    box-shadow: $glass-highlight;
+    &:hover { background: $logo-blue; border-color: $logo-blue; }
+  }
+  .k-footer-group { border-top-color: rgba(15, 35, 75, 0.1); }
+  .k-footer-group-label { background: rgba($logo-blue, 0.1); }
+}
+
+
+// ---------- KPRS inner pages ----------
+.theme-light.is-glass {
+  .k-crumbs { @include glass(0.66, 12px); }
+  .k-highlight { @include glass(0.55, 12px); }
+  .k-spec-table { @include glass(0.55, 16px); }
+  .k-spec-row:nth-child(odd) { background: rgba($logo-blue, 0.04); }
+  .k-tl-card { @include glass(0.55, 16px); }
+  a.k-step-chip {
+    @include glass(0.62, 12px);
+    &:hover { border-color: rgba($logo-blue, 0.35); }
+  }
+  .k-field input, .k-field select, .k-field textarea {
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+}
+
+// ---------- Performance: static background glows on phones / tablets ----------
+// (drifting glows behind blurred glass force constant re-rendering on mobile GPUs)
+@media (max-width: 991.98px) {
+  .k-glass-blob { animation: none; will-change: auto; }
+}

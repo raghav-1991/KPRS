@@ -1,0 +1,62 @@
+// -------------------------------------------------------------
+// Additions for the React version (not in the original template)
+// -------------------------------------------------------------
+
+// Logo is a router link
+.header .header-logo a {
+  color: inherit;
+  &:hover { color: inherit; }
+}
+
+// KPRS menu has 8 top-level items: tighten spacing on small desktops so it stays on one line
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .header .header-menu .nav {
+    flex-wrap: nowrap;
+    .nav-item .nav-link {
+      padding: 8px 10px;
+      letter-spacing: 0.5px;
+    }
+  }
+}
+
+// Light / dark switcher in the header
+.header .theme-switcher {
+  margin-left: 12px;
+  flex-shrink: 0;
+  i { line-height: 1; }
+}
+@media (max-width: 991.98px) {
+  .header .theme-switcher { margin-left: auto; margin-right: 12px; }
+}
+
+// Lightbox is fixed to the viewport
+.mfp-bg, .mfp-wrap { position: fixed; }
+
+// Contact form validation
+.contact-form .error-color {
+  background: rgba(255, 0, 0, 0.1);
+}
+
+// Portfolio filter – fade in items on filter change (MixItUp replacement)
+.portfolio-grid .fade-in-item {
+  animation: sanaFadeIn 250ms ease both;
+}
+@keyframes sanaFadeIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+.filter ul li { cursor: pointer; user-select: none; }
+
+// Map iframe fills the .gmap box
+.gmap { overflow: hidden; }
+
+// Route loading placeholder
+.route-loading { min-height: 100vh; } // keeps the footer below the fold while an on-demand page loads
+
+// JSX drops the whitespace between inline-block <li> elements that the
+// static HTML relied on for spacing – recreate that gap (~1 space).
+ul[class*='list-inline'] > li:not(:last-child),
+.filter ul li:not(:last-child),
+.avatar-group > li:not(:last-child) {
+  margin-right: 0.28em;
+}

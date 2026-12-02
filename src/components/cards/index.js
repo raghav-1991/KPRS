@@ -1,0 +1,9 @@
+export { default as AwardBox } from './AwardBox';
+export { default as BlogPostBox } from './BlogPostBox';
+export { default as ClientBox } from './ClientBox';
+export { default as OrderBox } from './OrderBox';
+export { default as PortfolioBox } from './PortfolioBox';
+export { default as PricingBox } from './PricingBox';
+export { default as ProgressBox } from './ProgressBox';
+export { default as TeamBox } from './TeamBox';
+export { default as TestimonialBox } from './TestimonialBox';
