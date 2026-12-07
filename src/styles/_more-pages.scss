@@ -1,0 +1,552 @@
+// -------------------------------------------------------------
+// KPRS inner pages, part 2: About, Infrastructure, Certificates, Furnace / Dry / Distribution,
+// Standards, Clients, Gallery, Events, Careers.
+// Same tokens and glass surfaces as the rest of the site, plus the new 21st.dev-style effects
+// (animated filter tabs, focus cards, scroll timeline, bento grid).
+// -------------------------------------------------------------
+
+$k-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+.theme-light {
+  // ---------- Chips ----------
+  .k-chip-row, .k-app-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .k-app-row { align-items: center; justify-content: center; margin-top: 36px; }
+  .k-app-label { margin-right: 6px; color: $dark; font-family: $font-family-secondary; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  .k-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border: 1px solid rgba($logo-blue, 0.14);
+    border-radius: 40px;
+    background: rgba(255, 255, 255, 0.7);
+    color: $dark;
+    font-size: 0.88rem;
+    white-space: nowrap;
+    i { color: $logo-blue; }
+    &.is-orange i { color: $logo-orange; }
+  }
+  .k-chip-lg { padding: 10px 18px; font-size: 0.95rem; }
+
+  // ---------- Stat tiles ----------
+  .k-stat-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    &.is-3 { grid-template-columns: repeat(3, 1fr); max-width: 860px; margin-left: auto; margin-right: auto; }
+    @include breakpoint-less(md) { grid-template-columns: repeat(2, 1fr); &.is-3 { grid-template-columns: repeat(3, 1fr); } }
+    @include breakpoint-less(sm) { &.is-3 { grid-template-columns: 1fr; } }
+  }
+  .k-stat-tile {
+    padding: 24px 20px;
+    border-radius: 1em;
+    text-align: center;
+    strong {
+      display: block;
+      background: $gradient;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-family: $font-family-secondary;
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    > span { display: block; margin-top: 6px; color: $dark; font-size: 0.9rem; }
+  }
+
+  // ---------- Feature tiles ----------
+  .k-ftiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    &.is-3 { grid-template-columns: repeat(3, 1fr); }
+    @include breakpoint-less(lg) { grid-template-columns: repeat(2, 1fr); }
+    @include breakpoint-less(sm) { grid-template-columns: 1fr; }
+  }
+  .k-ftile {
+    padding: 26px 24px 24px;
+    h3 { margin: 16px 0 6px; font-size: 1.12rem; font-weight: 500; }
+    p { margin: 0; color: $dark; font-size: 0.93rem; line-height: 1.6; }
+  }
+
+  // ---------- Animated filter tabs ----------
+  .k-filter-bar { display: flex; margin: 8px 0 32px; overflow-x: auto; padding: 4px; scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+  .k-ftabs {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    margin: 0 auto;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 40px;
+  }
+  .k-ftabs-pill {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 0;
+    border-radius: 40px;
+    background: $gradient;
+    box-shadow: 0 10px 24px -10px rgba($logo-blue, 0.7);
+    transition: transform 0.45s $k-ease, width 0.45s $k-ease, opacity 0.2s;
+  }
+  .k-ftab {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border: 0;
+    border-radius: 40px;
+    background: none;
+    color: $dark;
+    font-family: $font-family-secondary;
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.3s;
+    &:hover { color: $logo-blue; }
+    &.is-active { color: white; }
+  }
+  .k-ftab-count {
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: 20px;
+    background: rgba($logo-blue, 0.1);
+    font-size: 0.72rem;
+    line-height: 1.6;
+  }
+
+  // ---------- Focus cards ----------
+  @keyframes k-focus-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+  .k-focus-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    @include breakpoint-less(lg) { grid-template-columns: repeat(3, 1fr); }
+    @include breakpoint-less(md) { grid-template-columns: repeat(2, 1fr); }
+    &.is-few { grid-template-columns: repeat(3, 1fr); max-width: 980px; margin: 0 auto; @include breakpoint-less(md) { grid-template-columns: repeat(2, 1fr); } }
+    &.is-event { grid-template-columns: repeat(4, 1fr); margin-top: 20px; @include breakpoint-less(md) { grid-template-columns: repeat(2, 1fr); } }
+  }
+  .k-focus-card {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 1em;
+    background: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 16px 34px -20px rgba(22, 24, 26, 0.4);
+    cursor: zoom-in;
+    animation: k-focus-in 0.6s $k-ease both;
+    transition: filter 0.4s ease, opacity 0.4s ease, transform 0.4s $k-ease;
+    @for $i from 1 through 24 { &:nth-child(#{$i}) { animation-delay: #{($i - 1) * 40}ms; } }
+    img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s $k-ease; }
+    &:focus-visible { outline: 3px solid rgba($logo-blue, 0.5); outline-offset: 2px; }
+  }
+.k-ftab.is-active .k-ftab-count { background: rgba(255, 255, 255, 0.22); }
+  .k-focus-grid.is-cert .k-focus-card img { object-fit: contain; padding: 10px; background: white; }
+  .k-focus-grid.has-hover .k-focus-card:not(.is-focus) { filter: blur(3px) grayscale(0.3); opacity: 0.6; transform: scale(0.98); }
+  .k-focus-card.is-focus { transform: translateY(-4px); img { transform: scale(1.06); } }
+  .k-focus-veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 45%, rgba(3, 30, 70, 0.75) 100%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .k-focus-text {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 12px;
+    color: white;
+    font-family: $font-family-secondary;
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: left;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.4s ease, transform 0.4s $k-ease;
+    small { display: block; margin-bottom: 2px; color: rgba(255, 255, 255, 0.78); font-size: 0.75rem; font-weight: 400; }
+  }
+  .k-focus-zoom {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    color: $logo-blue;
+    font-size: 0.85rem;
+    opacity: 0;
+    transform: scale(0.7);
+    transition: opacity 0.3s ease, transform 0.3s $k-ease;
+  }
+  .k-focus-card.is-focus, .k-focus-card:hover {
+    .k-focus-veil, .k-focus-text, .k-focus-zoom { opacity: 1; transform: none; }
+  }
+  @media (hover: none) {
+    .k-focus-veil, .k-focus-text { opacity: 1; transform: none; }
+  }
+
+  // ---------- Other products ----------
+  .k-other-products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .k-op-card {
+    display: block;
+    overflow: hidden;
+    border-radius: 1em;
+    color: $dark;
+    text-decoration: none;
+    transition: transform 0.35s $k-ease, box-shadow 0.35s ease;
+    &:hover { transform: translateY(-6px); box-shadow: 0 24px 44px -20px rgba($logo-blue, 0.4); img { transform: scale(1.06); } i { transform: rotate(45deg); background: $logo-orange; color: white; } }
+  }
+  .k-op-media { display: block; overflow: hidden; aspect-ratio: 4 / 3; img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s $k-ease; } }
+  .k-op-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    font-family: $font-family-secondary;
+    font-weight: 500;
+    i { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; background: rgba($logo-blue, 0.08); color: $logo-blue; transition: transform 0.35s $k-ease, background 0.3s, color 0.3s; }
+  }
+
+  // ---------- About ----------
+  .k-about-stack { position: relative; }
+  .k-about-badge {
+    position: absolute;
+    left: -18px;
+    bottom: -22px;
+    z-index: 3;
+    padding: 16px 22px;
+    border-radius: 1em;
+    animation: k-float 6s ease-in-out infinite;
+    strong { display: block; color: $logo-blue; font-family: $font-family-secondary; font-size: 1.8rem; font-weight: 700; line-height: 1; }
+    span { color: $dark; font-size: 0.85rem; }
+    @include breakpoint-less(sm) { left: 10px; bottom: 10px; }
+  }
+  .k-director-card {
+    position: relative;
+    padding: 40px 30px 32px;
+    border-radius: 1.25em;
+    background: $gradient;
+    color: white;
+    text-align: center;
+    box-shadow: 0 30px 60px -28px rgba($logo-blue, 0.8);
+    strong { display: block; margin-top: 18px; font-family: $font-family-secondary; font-size: 1.35rem; font-weight: 600; }
+    span { color: rgba(255, 255, 255, 0.8); font-size: 0.92rem; }
+  }
+  .k-director-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    font-size: 2.2rem;
+  }
+  .k-quote-text { position: relative; padding-left: 20px; border-left: 3px solid rgba($logo-orange, 0.6); }
+  .k-vm-card {
+    padding: 32px 30px;
+    h3 { margin: 18px 0 8px; font-size: 1.4rem; font-weight: 500; }
+    p { margin: 0; color: $dark; font-size: 1.02rem; line-height: 1.7; }
+  }
+
+  // ---------- Bento grid (quality policy) ----------
+  .k-bento {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: minmax(170px, auto);
+    gap: 16px;
+    @include breakpoint-less(lg) { grid-template-columns: repeat(2, 1fr); }
+    @include breakpoint-less(sm) { grid-template-columns: 1fr; }
+  }
+  .k-bento-item {
+    padding: 24px;
+    h3 { margin: 14px 0 6px; font-size: 1.1rem; font-weight: 500; }
+    p { margin: 0; color: $dark; font-size: 0.92rem; line-height: 1.6; }
+  }
+  @include breakpoint-above(lg) {
+    // 2×2 feature tile + one wide tile = a full 4 × 3 grid
+    .k-bento-0 { grid-column: span 2; grid-row: span 2; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 32px; h3 { font-size: 1.6rem; } p { font-size: 1.02rem; max-width: 34ch; } .k-icon-badge { width: 60px; height: 60px; font-size: 1.5rem; } }
+    .k-bento-7 { grid-column: span 2; }
+    .k-bento-0, .k-bento-7 { background: linear-gradient(135deg, rgba($logo-blue, 0.09), rgba(255, 255, 255, 0.6)) !important; }
+    .k-bento-0 .k-bento-num { font-size: 4.5rem; }
+  }
+  .k-bento-num {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    color: rgba($logo-blue, 0.12);
+    font-family: $font-family-secondary;
+    font-size: 2.6rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  // ---------- Infrastructure ----------
+  .k-cap-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    @include breakpoint-less(lg) { grid-template-columns: repeat(2, 1fr); }
+    @include breakpoint-less(sm) { grid-template-columns: 1fr; }
+  }
+  .k-cap-card { padding: 0; &:hover .k-cap-media img { transform: scale(1.08); } }
+  .k-cap-media { display: block; overflow: hidden; aspect-ratio: 16 / 10; img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s $k-ease; } }
+  .k-cap-body {
+    display: block;
+    padding: 0 22px 22px;
+    .k-icon-badge { margin-top: -24px; background: white; box-shadow: 0 10px 20px -8px rgba($logo-blue, 0.5); }
+    h3 { margin: 14px 0 6px; font-size: 1.1rem; font-weight: 500; }
+    p { margin: 0; color: $dark; font-size: 0.92rem; line-height: 1.6; }
+  }
+  .k-count-pill {
+    margin-left: auto;
+    padding: 2px 12px;
+    border-radius: 20px;
+    background: rgba($logo-blue, 0.1);
+    color: $logo-blue;
+    font-size: 0.85rem;
+    font-weight: 600;
+    &.is-orange { background: rgba($logo-orange, 0.1); color: $logo-orange; }
+  }
+  .k-equip {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 0.7em;
+      color: $dark;
+      line-height: 1.4;
+      transition: background 0.25s, transform 0.25s $k-ease;
+      &:hover { background: rgba($logo-blue, 0.06); transform: translateX(4px); }
+    }
+    i { color: $logo-blue; }
+    &.is-orange i { color: $logo-orange; }
+    &.is-orange li:hover { background: rgba($logo-orange, 0.06); }
+  }
+  .k-equip-num { min-width: 22px; color: $dark-04; font-family: $font-family-secondary; font-size: 0.8rem; font-weight: 600; }
+  .k-equip-marquee { display: grid; gap: 14px; padding: 10px 0 80px; }
+
+  // ---------- Certificates ----------
+  .k-cert-badges {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 36px;
+    @include breakpoint-less(lg) { grid-template-columns: repeat(2, 1fr); }
+    @include breakpoint-less(sm) { grid-template-columns: 1fr; }
+  }
+  .k-cert-badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: 1em;
+    color: $dark;
+    font-family: $font-family-secondary;
+    font-weight: 500;
+    line-height: 1.35;
+    i { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 50%; background: $gradient; color: white; font-size: 1.1rem; }
+  }
+
+  // ---------- Standards ----------
+  .k-std-card {
+    padding: 30px 28px;
+    h3 { margin: 16px 0 8px; font-size: 1.2rem; font-weight: 500; }
+    p { margin: 0; color: $dark; line-height: 1.65; }
+  }
+  .k-std-code {
+    position: absolute;
+    top: 22px;
+    right: 24px;
+    background: $gradient;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-family: $font-family-secondary;
+    font-size: 1.6rem;
+    font-weight: 700;
+    opacity: 0.85;
+  }
+  .k-spec-table.is-compact { max-width: none; margin: 0; }
+
+  // ---------- Clients ----------
+  .k-client-marquee { display: grid; gap: 18px; padding-bottom: 20px; }
+  .k-client-chip {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 170px;
+    height: 96px;
+    padding: 12px 18px;
+    border-radius: 1em;
+    img { max-width: 100%; max-height: 100%; object-fit: contain; filter: grayscale(1); opacity: 0.75; transition: filter 0.3s, opacity 0.3s; }
+    &:hover img { filter: none; opacity: 1; }
+  }
+  .k-logo-wall {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+    @include breakpoint-less(lg) { grid-template-columns: repeat(4, 1fr); }
+    @include breakpoint-less(sm) { grid-template-columns: repeat(2, 1fr); }
+  }
+  .k-logo-cell {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    padding: 14px 18px;
+    border-radius: 1em;
+    transition: transform 0.35s $k-ease, box-shadow 0.35s ease;
+    img { max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply; transition: transform 0.35s $k-ease; }
+    &:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -18px rgba($logo-blue, 0.35); img { transform: scale(1.06); } }
+  }
+
+  // ---------- Gallery ----------
+  .k-project-card {
+    padding: 26px 24px;
+    h3 { margin: 10px 0 12px; font-size: 1.15rem; font-weight: 500; }
+  }
+  .k-project-num { color: rgba($logo-blue, 0.25); font-family: $font-family-secondary; font-size: 2rem; font-weight: 700; line-height: 1; }
+
+  // ---------- Events: scroll timeline ----------
+  .k-stl { position: relative; padding-left: 0; }
+  .k-stl-track {
+    position: absolute;
+    top: 8px;
+    bottom: 0;
+    left: 118px;
+    width: 2px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: rgba($logo-blue, 0.12);
+    @include breakpoint-less(md) { left: 11px; }
+  }
+  .k-stl-fill {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, $logo-blue-light, $logo-blue 60%, $logo-orange);
+    transform-origin: top;
+    transition: transform 0.12s linear;
+  }
+  .k-stl-item {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 36px;
+    & + & { margin-top: 72px; }
+    @include breakpoint-less(md) { grid-template-columns: 1fr; gap: 12px; padding-left: 40px; }
+  }
+  .k-stl-side {
+    position: relative;
+    @include breakpoint-less(md) { position: static; }
+  }
+  .k-stl-dot {
+    position: absolute;
+    top: 6px;
+    left: 108px;
+    width: 22px;
+    height: 22px;
+    border: 4px solid white;
+    border-radius: 50%;
+    background: $gradient;
+    box-shadow: 0 0 0 6px rgba($logo-blue, 0.12);
+    @include breakpoint-less(md) { left: 1px; }
+  }
+  .k-stl-item { position: relative; }
+  .k-stl-year {
+    position: sticky;
+    top: 120px;
+    display: block;
+    background: $gradient;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-family: $font-family-secondary;
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    @include breakpoint-less(md) { font-size: 1.6rem; }
+  }
+  .k-stl-title { margin: 12px 0 8px; font-size: clamp(1.4rem, 2.4vw, 1.9rem); font-weight: 500; }
+
+  // ---------- Careers ----------
+  .k-area-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    @include breakpoint-less(lg) { grid-template-columns: repeat(2, 1fr); }
+    @include breakpoint-less(sm) { grid-template-columns: 1fr; }
+  }
+  .k-area-card {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    border-radius: 1.1em;
+    box-shadow: 0 20px 40px -22px rgba(22, 24, 26, 0.5);
+    img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s $k-ease; }
+    &:hover img { transform: scale(1.08); }
+    @include breakpoint-less(sm) { aspect-ratio: 16 / 9; }
+  }
+  .k-area-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(3, 30, 70, 0) 40%, rgba(3, 30, 70, 0.82) 100%); }
+  .k-area-title {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: white;
+    font-family: $font-family-secondary;
+    font-size: 1.1rem;
+    font-weight: 500;
+    i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); }
+  }
+  .k-openings-card {
+    height: auto;
+    padding: 28px;
+    p { margin: 16px 0 18px; color: $dark; line-height: 1.7; }
+  }
+  .k-contact-mail {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: $logo-blue;
+    font-weight: 600;
+    text-decoration: none;
+    &:hover { color: $logo-orange; }
+  }
+  .k-form-title { margin-bottom: 20px; font-size: 1.5rem; font-weight: 500; }
+}
+
+// Glass surfaces for the new pieces
+.theme-light.is-glass {
+  .k-stat-tile, .k-ftabs, .k-cert-badge, .k-logo-cell, .k-client-chip, .k-op-card { @include glass(0.55, 14px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-light {
+    .k-focus-card { animation: none; }
+    .k-about-badge { animation: none; }
+  }
+}

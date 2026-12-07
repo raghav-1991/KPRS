@@ -35,6 +35,24 @@ npm run preview   # serve the build locally
 | Portfolio list | `/portfolio/list` | portfolio/portfolio-list-*.html |
 | Portfolio single | `/portfolio/single` | portfolio/portfolio-single-*.html |
 
+## KPRS pages
+
+| Page | Route | Source on kprs.in |
+|---|---|---|
+| Home | `/` | index.php |
+| About us | `/about-us` | about.php |
+| Infrastructure & Facility | `/infrastructure` | infrastructure.php |
+| Certificates | `/certificates` | certificate.php |
+| Power / Furnace Duty / Dry Type / Distribution Transformer | `/power-transformer`, `/furnace-duty-transformer`, `/dry-type-transformer`, `/distribution-transformer` | power / furnace / dry / distribution.php |
+| Standard and Guidelines | `/standards-and-guidelines` | guidelines.php |
+| Process · Services · Clients | `/process`, `/services`, `/clients` | process / services / clients.php |
+| Product Gallery · Events | `/gallery`, `/events` | gallery / events.php |
+| Contact us · Careers | `/contact`, `/careers` | contact / careers.php |
+
+Content for the newer pages lives in `src/data/morePages.js`. Certificate, gallery, event and some
+product photos are still loaded from kprs.in (see `kp()` in that file) – copy them into
+`src/assets/images/kprs/` before the old site goes offline.
+
 ## Light / dark theme
 
 The original shipped a `-light` and a `-dark` copy of every page. Here the theme is

@@ -145,3 +145,143 @@ export function Eyebrow({ children, className = '' }) {
     </span>
   );
 }
+
+/* ------------------------------------------------------------------ added for the inner pages */
+
+/**
+ * Animated filter tabs (21st.dev "animated tabs"): a pill indicator slides to the active tab.
+ * tabs = [{ value, label, count? }]
+ */
+export function FilterTabs({ tabs, value, onChange, className = '' }) {
+  const wrap = useRef(null);
+  const [pill, setPill] = useState({ left: 0, width: 0, ready: false });
+
+  useEffect(() => {
+    const place = () => {
+      const el = wrap.current?.querySelector(`[data-value="${CSS.escape(String(value))}"]`);
+      if (el) setPill({ left: el.offsetLeft, width: el.offsetWidth, ready: true });
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [value, tabs]);
+
+  return (
+    <div className={`k-ftabs ${className}`} ref={wrap} role="tablist">
+      <span
+        className="k-ftabs-pill"
+        aria-hidden="true"
+        style={{ transform: `translateX(${pill.left}px)`, width: pill.width, opacity: pill.ready ? 1 : 0 }}
+      ></span>
+      {tabs.map((t) => (
+        <button
+          type="button"
+          role="tab"
+          key={t.value}
+          data-value={t.value}
+          aria-selected={t.value === value}
+          className={`k-ftab ${t.value === value ? 'is-active' : ''}`}
+          onClick={() => onChange(t.value)}
+        >
+          {t.label}
+          {t.count != null && <span className="k-ftab-count">{t.count}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** <img> that hides its card (closest [data-img-card]) if the remote file is missing. */
+export function SafeImg({ src, alt = '', className = '', ...rest }) {
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      loading="lazy"
+      decoding="async"
+      onError={(e) => {
+        const card = e.currentTarget.closest('[data-img-card]');
+        if (card) card.style.display = 'none';
+      }}
+      {...rest}
+    />
+  );
+}
+
+/**
+ * Focus cards (21st.dev / Aceternity "focus cards"): hovering one card blurs and dims the rest.
+ * items = [{ src, full?, title, sub? }] – clicking opens `onOpen(item)` (e.g. the lightbox).
+ */
+export function FocusCards({ items, onOpen, className = '', ratio = '4 / 3' }) {
+  const [hovered, setHovered] = useState(null);
+  return (
+    <div className={`k-focus-grid ${hovered != null ? 'has-hover' : ''} ${className}`} onMouseLeave={() => setHovered(null)}>
+      {items.map((it, i) => (
+        <button
+          type="button"
+          key={`${it.src}-${i}`}
+          data-img-card
+          className={`k-focus-card ${hovered === i ? 'is-focus' : ''}`}
+          style={{ aspectRatio: ratio }}
+          onMouseEnter={() => setHovered(i)}
+          onFocus={() => setHovered(i)}
+          onClick={() => onOpen?.(it)}
+          aria-label={`Open ${it.title}`}
+        >
+          <SafeImg src={it.src} alt={it.title} />
+          <span className="k-focus-veil" aria-hidden="true"></span>
+          <span className="k-focus-text">
+            {it.sub && <small>{it.sub}</small>}
+            {it.title}
+          </span>
+          <span className="k-focus-zoom" aria-hidden="true">
+            <i className="bi bi-arrows-angle-expand"></i>
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Scroll timeline (21st.dev / Aceternity "timeline"): a vertical line that fills with the
+ * brand gradient as the visitor scrolls through the entries.
+ */
+export function ScrollTimeline({ children, className = '' }) {
+  const ref = useRef(null);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    let frame;
+    const update = () => {
+      const el = ref.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const p = (vh * 0.6 - r.top) / r.height;
+      setProgress(Math.max(0, Math.min(1, p)));
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  return (
+    <div className={`k-stl ${className}`} ref={ref}>
+      <span className="k-stl-track" aria-hidden="true">
+        <span className="k-stl-fill" style={{ transform: `scaleY(${progress})` }}></span>
+      </span>
+      {children}
+    </div>
+  );
+}

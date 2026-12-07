@@ -1,0 +1,56 @@
+import { useMemo, useState } from 'react';
+import GlassPage from '@/components/layout/GlassPage';
+import { CtaBand, PageHero, SectionHead } from '@/components/page';
+import { LightboxGallery } from '@/components/page/more';
+import { FilterTabs, SpotlightCard } from '@/components/effects';
+import { galleryPage as gp, moreBanners } from '@/data/morePages';
+
+const LABELS = { Projects: 'Projects', Products: 'Products', Works: 'Shop Floor' };
+
+// Images from https://kprs.in/gallery.php
+export default function GalleryPage() {
+  const [group, setGroup] = useState('All');
+  const tabs = useMemo(
+    () => [
+      { value: 'All', label: 'All', count: gp.items.length },
+      ...gp.groups.map((gr) => ({ value: gr, label: LABELS[gr], count: gp.items.filter((i) => i.group === gr).length })),
+    ],
+    [],
+  );
+  const items = group === 'All' ? gp.items : gp.items.filter((i) => i.group === group);
+
+  return (
+    <GlassPage>
+      <PageHero eyebrow="Gallery" title="Product Gallery" highlight={['Gallery']} text={gp.intro} image={moreBanners.gallery} />
+
+      {/* Featured projects */}
+      <section className="section-lg pb-0">
+        <div className="container">
+          <SectionHead eyebrow="Featured" title="Recent Projects" highlight={['Projects']} center />
+          <div className="row g-4" data-cues="slideInUp">
+            {gp.projects.map((p, i) => (
+              <div className="col-12 col-md-4" key={p.name}>
+                <SpotlightCard className="k-project-card">
+                  <span className="k-project-num">{String(i + 1).padStart(2, '0')}</span>
+                  <h3>{p.name}</h3>
+                  <span className="k-tag k-tag-feature">{p.rating}</span>
+                </SpotlightCard>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section-lg">
+        <div className="container">
+          <div className="k-filter-bar">
+            <FilterTabs tabs={tabs} value={group} onChange={setGroup} />
+          </div>
+          <LightboxGallery key={group} items={items} />
+        </div>
+      </section>
+
+      <CtaBand />
+    </GlassPage>
+  );
+}

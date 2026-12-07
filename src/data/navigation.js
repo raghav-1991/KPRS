@@ -1,35 +1,34 @@
 // Header menu. `children` → dropdown, nested `children` → sub-dropdown.
-// Items without `to` are labels only (pages not built yet) and do not navigate.
 const navigation = [
   { label: 'Home', to: '/' },
   {
     label: 'Company',
-    children: [{ label: 'About us' }, { label: 'Infrastructure & Facility' }, { label: 'Certificate' }],
+    children: [{ label: 'About us', to: '/about-us' }, { label: 'Infrastructure & Facility', to: '/infrastructure' }, { label: 'Certificate', to: '/certificates' }],
   },
   {
     label: 'Products',
     children: [
       { label: 'Power Transformer', to: '/power-transformer' },
-      { label: 'Furnace Duty Transformer' },
-      { label: 'Dry Type Transformer' },
-      { label: 'Distribution Transformer' },
-      { label: 'Standard and Guidelines' },
+      { label: 'Furnace Duty Transformer', to: '/furnace-duty-transformer' },
+      { label: 'Dry Type Transformer', to: '/dry-type-transformer' },
+      { label: 'Distribution Transformer', to: '/distribution-transformer' },
+      { label: 'Standard and Guidelines', to: '/standards-and-guidelines' },
     ],
   },
   { label: 'Process', to: '/process' },
   { label: 'Services', to: '/services' },
-  { label: 'Clients' },
+  { label: 'Clients', to: '/clients' },
   {
     label: 'Gallery',
-    children: [{ label: 'Product Gallery' }, { label: 'Events' }],
+    children: [{ label: 'Product Gallery', to: '/gallery' }, { label: 'Events', to: '/events' }],
   },
   {
     label: 'Contact us',
     to: '/contact',
-    children: [{ label: 'Careers' }],
+    children: [{ label: 'Careers', to: '/careers' }],
   },
 ];
 
-export const footerLinks = [{ label: 'About us' }, { label: 'Products', to: '/power-transformer' }, { label: 'Contact us', to: '/contact' }];
+export const footerLinks = [{ label: 'About us', to: '/about-us' }, { label: 'Products', to: '/power-transformer' }, { label: 'Contact us', to: '/contact' }];
 
 export default navigation;

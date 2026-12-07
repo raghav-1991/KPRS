@@ -234,8 +234,8 @@ export default function HomeProducts() {
                   View All Products
                 </ShimmerButton>
               ) : (
-                // Under the grid: link to the products page (placeholder until that page is built)
-                <ShimmerButton href="#">View All Products</ShimmerButton>
+                // Under the grid: link to the product gallery
+                <ShimmerButton href="/gallery">View All Products</ShimmerButton>
               )}
             </div>
           </div>

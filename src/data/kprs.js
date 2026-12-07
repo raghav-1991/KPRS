@@ -1,5 +1,4 @@
 // KPRS home page content (text and images taken from https://kprs.in/).
-// Links to inner pages are left out on purpose – those pages will be built later.
 
 import logo from '@/assets/images/kprs/logo-300.webp'; // 300px – shown at ~164px in the header
 import aboutImg from '@/assets/images/kprs/about.jpg';
@@ -103,6 +102,7 @@ export const products = [
   },
   {
     title: 'Furnace Duty Transformer',
+    href: '/furnace-duty-transformer',
     tags: [{ label: 'High Current', variant: 'improvement' }, { label: 'Custom Spec', variant: 'design' }],
     text: 'Used in the furnace application for developing high currents to melt.',
     image: productFurnace,
@@ -110,6 +110,7 @@ export const products = [
   },
   {
     title: 'Dry Type Transformer',
+    href: '/dry-type-transformer',
     tags: [{ label: 'Industries', variant: 'feature' }, { label: 'Consumers', variant: 'docs' }],
     text: 'Distribution transformers supply power to industries and consumers.',
     image: productDry,
@@ -117,6 +118,7 @@ export const products = [
   },
   {
     title: 'Distribution Transformer',
+    href: '/distribution-transformer',
     tags: [{ label: 'From 63 kVA', variant: 'done' }, { label: 'BEE Star Rated', variant: 'feature' }],
     text: 'Efficient power distribution for industrial, commercial and infrastructure use.',
     image: productDistribution,
@@ -125,6 +127,7 @@ export const products = [
   {
     // Text from https://kprs.in/guidelines.php
     title: 'Standard and Guidelines',
+    href: '/standards-and-guidelines',
     tags: [{ label: 'Energy Efficient', variant: 'done' }, { label: 'Guidelines', variant: 'docs' }],
     text: 'Energy efficient transformers to levels recommended by BEE, as per IS 1180/2014 and IS 2026 for power transformers.',
     standards: ['BEE', 'IS 1180', 'IS 2026'],
@@ -248,18 +251,18 @@ export const testimonials = [
   },
 ];
 
-// Footer link lists – items with `to` link to built pages, the rest are labels for now
+// Footer link lists
 export const footerQuickLinks = [
   { label: 'Process', to: '/process' },
   { label: 'Products', to: '/power-transformer' },
   { label: 'Services', to: '/services' },
-  { label: 'Infrastructure & Facility' },
+  { label: 'Infrastructure & Facility', to: '/infrastructure' },
   { label: 'Contact Us', to: '/contact' },
 ];
 export const footerProducts = [
   { label: 'Power Transformer', to: '/power-transformer' },
-  { label: 'Furnace Duty Transformer' },
-  { label: 'Dry Type Transformer' },
-  { label: 'Distribution Transformer' },
-  { label: 'Standard and Guidelines' },
+  { label: 'Furnace Duty Transformer', to: '/furnace-duty-transformer' },
+  { label: 'Dry Type Transformer', to: '/dry-type-transformer' },
+  { label: 'Distribution Transformer', to: '/distribution-transformer' },
+  { label: 'Standard and Guidelines', to: '/standards-and-guidelines' },
 ];
