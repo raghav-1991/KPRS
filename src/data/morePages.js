@@ -3,8 +3,9 @@
 // gallery, events, careers). Copy is lightly edited for the new layout.
 //
 // Images that already ship with the project are imported locally. The certificate, gallery,
-// event and extra product photos are loaded straight from kprs.in (`kp()` below) – download
-// them into src/assets/images/kprs/ and swap the imports before the old site is switched off.
+// event and extra product photos came from kprs.in/images/: they are now optimised copies
+// (WebP, max 1600 px, each under 200 KB) in public/images/, same folders and file names –
+// see `kp()` below. Keep new images under 200 KB too.
 
 import heroBuilding from '@/assets/images/kprs/hero-building-2400.webp';
 import heroBuildingSm from '@/assets/images/kprs/hero-building-1280.webp';
@@ -28,8 +29,11 @@ import processDrying from '@/assets/images/kprs/process-drying.webp';
 import processFinal from '@/assets/images/kprs/process-final-assembly.webp';
 import gallery25mva from '@/assets/images/kprs/power-gallery-25mva.webp';
 
-/** Image on the current kprs.in site (spaces etc. encoded). */
-export const kp = (path) => `https://kprs.in/images/${encodeURI(path)}`;
+/**
+ * Optimised local copy of a kprs.in image: kp('gallery/13.jpg') -> '/images/gallery/13.webp'
+ * (public/images/gallery/13.webp; spaces etc. encoded).
+ */
+export const kp = (path) => `/images/${encodeURI(path.replace(/\.(jpe?g|png)$/i, '.webp'))}`;
 
 export const moreBanners = {
   about: { lg: heroBuilding, sm: heroBuildingSm },
@@ -385,6 +389,25 @@ export const galleryPage = {
   ],
   groups: ['Projects', 'Products', 'Works'],
 };
+
+// Home page "Gallery" corridor – 12 photos from the gallery above.
+// src  = small 428×295 photo shown in the corridor (project photos: their main file, not the 1600 px `thumb/` copy)
+// full = larger image opened in the popup (project photos: the 1600 px `thumb/` copy; others: same file as the Gallery page)
+const hg = (src, full, title) => ({ src: kp(`gallery/${src}`), full: kp(`gallery/${full}`), title, alt: title });
+export const homeGallery = [
+  hg('super-chepe1.jpg', 'thumb/super-chepe1.jpg', 'Super Chepe, Nepal – 12.75 MVA, 33 kV'),
+  hg('Power-Tansfoemr2.jpg', 'Power-Tansfoemr2.jpg', 'Power Transformer'),
+  hg('som-power1.jpg', 'thumb/som-power1.jpg', 'SomPower Bocado, Somaliland – 6.3 MVA, 33 kV'),
+  { src: gallery25mva, full: gallery25mva, title: '25 MVA Power Transformer', alt: '25 MVA Power Transformer' },
+  hg('ugar-sugar1.jpg', 'thumb/ugar-sugar1.jpg', 'Ugar Sugar Works Ltd – 2.5 MVA, 11/0.433 kV'),
+  hg('Furnace Duty Transformer (1).jpg', 'Furnace Duty Transformer1 (7).jpg', 'Furnace Duty Transformer'),
+  hg('thumb/20.jpg', '20.jpg', 'KPRS Works'),
+  hg('Dry Type Transformer.jpg', '3R4A9743.jpg', 'Dry Type Transformer'),
+  hg('super-chepe2.jpg', 'thumb/super-chepe2.jpg', 'Super Chepe, Nepal – 12.75 MVA, 33 kV'),
+  hg('Distribution Transformer3.jpg', 'Distribution Transformer2.jpg', 'Distribution Transformer'),
+  hg('som-power2.jpg', 'thumb/som-power2.jpg', 'SomPower Bocado, Somaliland – 6.3 MVA, 33 kV'),
+  hg('IMG_9148_opt.jpg', 'IMG_9148.jpg', 'KPRS Transformer'),
+];
 
 // ------------------------------------------------------------------ Events (events.php)
 export const eventsPage = {

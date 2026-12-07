@@ -31,6 +31,8 @@
 
 // Lightbox is fixed to the viewport
 .mfp-bg, .mfp-wrap { position: fixed; }
+// Fit tall photos to the screen (Magnific's JS used to set this max-height; includes the 40 px top/bottom padding)
+img.mfp-img { max-height: 100vh; max-height: 100dvh; }
 
 // Contact form validation
 .contact-form .error-color {

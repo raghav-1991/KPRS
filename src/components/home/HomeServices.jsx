@@ -1,9 +1,32 @@
 import { services } from '@/data/kprs';
-import { BlurText, BorderBeam, Eyebrow, ShimmerButton, SpotlightCard, Tags } from '@/components/effects';
-import useInView from '@/hooks/useInView';
+import { BlurText, Eyebrow, ShimmerButton, Tags } from '@/components/effects';
+import CollapsingCards from '@/components/ui/CollapsingCards';
+
+/*
+ * Our Services – collapsing cards accordion (21st.dev / Cue "Collapsing Cards Accordion").
+ * Hover, click or focus a card to open it: photo, tags, title, description and "Send Enquiry".
+ * The other cards collapse to vertical labels (service.short). On phones the cards stack.
+ * (The earlier 3-card grid version is in git history.)
+ */
+
+const items = services.map((s) => ({
+  id: s.title,
+  wordmark: s.short || s.title,
+  title: s.title,
+  image: s.photo || s.image, // the full photo, filling the card edge to edge
+  imagePosition: s.photoPosition,
+  content: (
+    <>
+      <Tags tags={s.tags} />
+      <p>{s.text}</p>
+      <ShimmerButton size="sm" href="/contact">
+        Send Enquiry<span className="visually-hidden"> about {s.title}</span>
+      </ShimmerButton>
+    </>
+  ),
+}));
 
 export default function HomeServices() {
-  const [gridRef, inView] = useInView({ threshold: 0.15 }); // cards blur in when scrolled into view
   return (
     <section className="section-box">
       <div className="section-lg k-panel">
@@ -21,30 +44,8 @@ export default function HomeServices() {
             </div>
           </div>
 
-          <div className="row g-4" ref={gridRef}>
-            {services.map((service, i) => (
-              <div className="col-12 col-md-6 col-lg-4" key={service.title}>
-                <SpotlightCard
-                  className={`k-service-card k-kb-card k-kb-in${inView ? ' is-in' : ''}${i === 1 ? ' is-featured' : ''}`}
-                  style={{ '--kb-i': i }}
-                >
-                  {i === 1 && <BorderBeam />}
-                  <div className="k-service-img">
-                    <img src={service.image} alt={service.title} loading="lazy" />
-                  </div>
-                  <div className="k-service-body">
-                    <span className="k-icon-badge k-service-icon">
-                      <i className={`bi ${service.icon}`}></i>
-                    </span>
-                    <Tags tags={service.tags} />
-                    <h3>{service.title}</h3>
-                    <p>{service.text}</p>
-                    <ShimmerButton size="sm" href="/contact">Send Enquiry</ShimmerButton>
-                  </div>
-                </SpotlightCard>
-              </div>
-            ))}
-          </div>
+          <CollapsingCards items={items} className="k-services-cc" />
+
           <div className="k-deck-toggle">
             <ShimmerButton href="/services">View All Services</ShimmerButton>
           </div>

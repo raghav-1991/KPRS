@@ -2,8 +2,6 @@
 
 import logo from '@/assets/images/kprs/logo-300.webp'; // 300px – shown at ~164px in the header
 import aboutImg from '@/assets/images/kprs/about.jpg';
-import welcomeFactory from '@/assets/images/kprs/welcome-factory.webp';
-import welcomeFactorySm from '@/assets/images/kprs/welcome-factory-800.webp';
 import productPower from '@/assets/images/kprs/product-power.webp';
 import productFurnace from '@/assets/images/kprs/product-furnace.webp';
 import productDry from '@/assets/images/kprs/product-dry.webp';
@@ -24,6 +22,13 @@ import processPainting from '@/assets/images/kprs/process-painting.webp';
 import serviceMaintenance from '@/assets/images/kprs/service-maintenance.webp';
 import serviceRepairs from '@/assets/images/kprs/service-repairs.webp';
 import serviceAmc from '@/assets/images/kprs/service-amc.webp';
+// Service photos (site photos supplied in Dec 2026):
+//  - image: 1080×720 – the whole portrait photo centred on a blurred background (Services page)
+//  - photo: the full 720×1280 photo, cropped by the card (home page accordion, background-size: cover)
+import serviceMaintenancePhoto from '@/assets/images/kprs/service-maintenance-full.webp';
+import serviceRepairsPhoto from '@/assets/images/kprs/service-repairs-full.webp';
+import serviceAmcPhoto from '@/assets/images/kprs/service-amc-full.webp';
+import welcomeShopfloor from '@/assets/images/kprs/welcome-shopfloor.webp'; // 769×368, 95 KB (WebP q95)
 
 export { logo };
 
@@ -68,9 +73,13 @@ export const welcome = {
   eyebrow: 'Welcome to',
   title: 'Transformer Manufacturing House',
   image: aboutImg, // demo-2
-  // Home page photo (optimised WebP: 1400 px + 800 px for phones)
-  homeImage: welcomeFactory,
-  homeImageSm: welcomeFactorySm,
+  // Home page photo: wide view of the shop floor (769×368). Shown 15% taller than the photo
+  // (769:423 frame) – the sides are trimmed slightly to fill it. Only 769 px wide, so avoid
+  // stretching it further.
+  homeImage: welcomeShopfloor,
+  homeImageSize: [769, 368],
+  homeImageRatio: '769 / 423',
+  homeImageAlt: 'Overhead view of the KPRS transformer shop floor, Bengaluru',
   paragraphs: [
     'Established in 1992, Kiran Power Rectification Services Pvt. Limited is an experienced transformer manufacturing company. Under the guidance of our directors, Sri R. Rama Rao and Sri R. Sujatha, we have grown through our commitment to quality, customer satisfaction and continuous improvement.',
     'We specialise in Distribution and Power Transformers from 63 kVA to 50 MVA and up to 220 kV class, serving customers across India and international markets.',
@@ -179,23 +188,32 @@ export const services = [
   {
     icon: 'bi-tools',
     title: 'Maintenance Services',
+    short: 'Maintenance', // label on the collapsed home page card
     tags: [{ label: 'Oil Filtration', variant: 'feature' }, { label: 'On-site', variant: 'docs' }],
     text: 'KPRS provides services to its customers by maintenance of the transformers to ensure continuous and uninterrupted power supply as a part of services. KPRS undertakes periodical oil filtration, attending to minor defects at site, and annual maintenance contract.',
     image: serviceMaintenance,
+    photo: serviceMaintenancePhoto,
+    photoPosition: 'center bottom', // where the card's crop of the photo sits (CSS background-position)
   },
   {
     icon: 'bi-wrench-adjustable-circle',
-    title: 'Services & Repairs',
+    title: 'Repairs',
+    short: 'Repairs',
     tags: [{ label: 'Any Make', variant: 'improvement' }, { label: 'OLTC Conversion', variant: 'design' }],
     text: 'KPRS also undertakes repair of transformers of any manufacturer to assist customers of the repair concern. KPRS also undertakes modification of transformer from tap switch to OLTC and vice versa as per the requirement of customers.',
     image: serviceRepairs,
+    photo: serviceRepairsPhoto,
+    photoPosition: 'center',
   },
   {
     icon: 'bi-calendar2-check',
     title: 'AMC (Annual Maintenance Charge)',
+    short: 'AMC',
     tags: [{ label: 'Annual Contract', variant: 'done' }, { label: 'SME Support', variant: 'feature' }],
     text: 'KPRS maintains a regular Service & Maintenance Department, specifically for Small and Medium enterprises. We provide services on a time bound manner with short notices on case to case basis to ensure the equipment is put back to use with low bound time maintenance.',
     image: serviceAmc,
+    photo: serviceAmcPhoto,
+    photoPosition: 'center',
   },
 ];
 

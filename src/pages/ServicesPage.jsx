@@ -30,7 +30,7 @@ export default function ServicesPage() {
       <section className="section-box">
         <div className="section-lg k-panel">
           <div className="container">
-            <SectionHead eyebrow="Services" title="Services & Repairs · AMC" highlight={['AMC']} center />
+            <SectionHead eyebrow="Services" title="Repairs · AMC" highlight={['AMC']} center />
             <div className="k-zigzag">
               {services.map((s, i) => (
                 <article className={`k-zz-item${i % 2 ? ' is-reverse' : ''}`} key={s.title}>

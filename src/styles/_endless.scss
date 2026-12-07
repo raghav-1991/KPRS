@@ -1,0 +1,189 @@
+// -------------------------------------------------------------
+// Endless – 3D image corridor (src/components/ui/Endless.jsx)
+// Base styles + the frosted glass variant used by the home page Gallery (HomeGallery.jsx).
+// -------------------------------------------------------------
+
+// ---------- Base (layout of the 3D corridor) ----------
+.k-endless {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+  isolation: isolate;
+
+  .k-endless-scene {
+    position: absolute;
+    inset: 0;
+    perspective: 1100px;
+    perspective-origin: 50% 50%;
+    transform-style: preserve-3d;
+    pointer-events: none;
+  }
+
+  .k-endless-world {
+    position: absolute;
+    inset: 0;
+    transform: translate3d(0, 0, 0);
+    transform-style: preserve-3d;
+  }
+
+  .k-endless-plane {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform-style: preserve-3d;
+    transform-origin: 50% 50%;
+    backface-visibility: hidden;
+    will-change: transform;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      transform: translateZ(0);
+    }
+
+    // Photos as buttons (onImageClick)
+    &.is-clickable {
+      appearance: none;
+      margin: 0;
+      font: inherit;
+      color: inherit;
+      text-align: inherit;
+      cursor: zoom-in;
+      pointer-events: auto;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+      &:focus-visible { outline: 3px solid $logo-orange; outline-offset: 3px; }
+    }
+  }
+
+  // Centred overlay (children)
+  .k-endless-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2000; // above every plane (planes use z-index 0–1000)
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+
+  // iOS WebKit flattens nested 3D when an ancestor uses overflow: hidden.
+  @supports (-webkit-touch-callout: none) {
+    overflow: visible;
+    clip-path: inset(0 round var(--endless-radius, 0));
+  }
+}
+
+// ---------- Home page Gallery: full-width panel with 50 px side margins ----------
+.k-home-gallery-wide {
+  padding: 0 50px;
+  @media (max-width: 767.98px) { padding: 0 20px; } // 50 px leaves too little room on phones
+}
+
+// ---------- Glass variant (home page Gallery) ----------
+// A large frosted panel on the page backdrop; photos sit in white glass frames and the
+// "View Gallery" card floats at the vanishing point.
+.k-endless-glass {
+  --endless-radius: 1.75rem;
+  height: clamp(440px, 50vw, 680px);
+  border-radius: var(--endless-radius);
+  background:
+    radial-gradient(ellipse 55% 60% at 50% 50%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(circle at 12% 18%, rgba($logo-blue-light, 0.16), transparent 45%),
+    radial-gradient(circle at 88% 82%, rgba($logo-orange, 0.1), transparent 45%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.36) 100%);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 18px)) saturate(170%);
+  backdrop-filter: blur(var(--glass-blur, 18px)) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 24px 60px -24px rgba(15, 35, 75, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  // Faint blueprint grid inside the panel (same as the page backdrop), fading to the edges
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgba($logo-blue, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba($logo-blue, 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: center;
+    -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%);
+    mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%);
+    pointer-events: none;
+  }
+
+  // Photos: white glass frame + soft shadow (no backdrop-filter on the 3D planes – too costly)
+  .k-endless-plane {
+    padding: 6px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 18px 40px -16px rgba(15, 35, 75, 0.35);
+
+    img {
+      border-radius: 9px;
+      background: #e9eef6;
+    }
+
+    &.is-clickable:hover {
+      border-color: rgba($logo-blue, 0.35);
+      box-shadow: 0 22px 48px -14px rgba($logo-blue, 0.45);
+    }
+  }
+
+  // Floating glass card in the centre
+  .k-endless-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 26px;
+    border-radius: 1.25rem;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.58) 100%);
+    -webkit-backdrop-filter: blur(16px) saturate(170%);
+    backdrop-filter: blur(16px) saturate(170%);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 16px 40px -14px rgba(15, 35, 75, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      background: rgba(255, 255, 255, 0.94);
+    }
+    .k-btn { white-space: nowrap; }
+  }
+  .k-endless-count {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: $logo-blue;
+    font-family: $font-family-secondary;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: nowrap;
+
+    small {
+      color: #111111;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    --endless-radius: 1.25rem;
+    height: 360px; // the corridor photos use the middle band; less empty glass on phones
+
+    .k-endless-plane { padding: 4px; border-radius: 10px; img { border-radius: 7px; } }
+    .k-endless-card { padding: 12px 14px; gap: 8px; border-radius: 1rem; }
+    .k-endless-count { font-size: 1.1rem; small { display: none; } }
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: rgba(255, 255, 255, 0.9);
+  }
+}

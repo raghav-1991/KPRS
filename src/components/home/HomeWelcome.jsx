@@ -12,13 +12,11 @@ export default function HomeWelcome() {
               <div className="k-welcome-frame">
                 <img
                   src={welcome.homeImage}
-                  srcSet={`${welcome.homeImageSm} 800w, ${welcome.homeImage} 1400w`}
-                  sizes="(max-width: 991px) 92vw, 600px"
-                  alt="Power transformer built at the KPRS factory, Bengaluru"
-                  width="1400"
-                  height="933"
+                  alt={welcome.homeImageAlt}
+                  width={welcome.homeImageSize[0]}
+                  height={welcome.homeImageSize[1]}
+                  style={{ aspectRatio: welcome.homeImageRatio }}
                   loading="lazy"
-                  style={{ objectPosition: '56% 55%' }}
                 />
                 <BorderBeam />
               </div>
