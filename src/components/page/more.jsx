@@ -4,17 +4,41 @@ import { FocusCards, NumberTicker, SpotlightCard } from '@/components/effects';
 import { useLightbox } from '@/components/ui/Lightbox';
 import { productLinks } from '@/data/morePages';
 import { SectionHead } from '@/components/page';
+import { CountText } from '@/components/effects/inner';
+import { NumberRoll } from '@/components/effects/about';
 
-/** Row of glass stat tiles with count-up numbers. stats = [{ value, start?, suffix?, label }] */
-export function StatTiles({ stats, className = '' }) {
+/** Row of glass stat tiles with count-up numbers. stats = [{ prefix?, value, start?, suffix?, label }]; roll = odometer digits instead of the count-up */
+export function StatTiles({ stats, className = '', roll = false }) {
   return (
     <div className={`k-stat-tiles ${className}`} data-cues="slideInUp">
       {stats.map((s) => (
         <div className="k-stat-tile" key={s.label}>
-          <strong>
-            <NumberTicker value={s.value} start={s.start || 0} suffix={s.suffix || ''} />
+          <strong className={roll ? 'is-roll' : undefined}>
+            {s.prefix && <small className="k-num-prefix">{s.prefix}</small>}
+            {roll ? (
+              <NumberRoll value={s.value} suffix={s.suffix || ''} />
+            ) : (
+              <NumberTicker value={s.value} start={s.start || 0} suffix={s.suffix || ''} />
+            )}
           </strong>
           <span>{s.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Overview highlight tiles (value + unit + label); numbers count up when scrolled into view. */
+export function HighlightRow({ items }) {
+  return (
+    <div className="k-highlight-row" data-cues="slideInUp">
+      {items.map((h) => (
+        <div className="k-highlight" key={h.label}>
+          <strong>
+            {h.prefix && <small className="k-num-prefix">{h.prefix}</small>}
+            <CountText text={h.value} /> {h.unit && <small>{h.unit}</small>}
+          </strong>
+          <span>{h.label}</span>
         </div>
       ))}
     </div>

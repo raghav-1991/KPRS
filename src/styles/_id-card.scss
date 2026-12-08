@@ -1,0 +1,365 @@
+// -------------------------------------------------------------
+// ID card on a lanyard (src/components/ui/IdCardLanyard.jsx)
+// Ported from the 21st.dev "id-card-lanyard"; restyled to KPRS (blue / orange, site fonts).
+// Used by the home page "Our Services" section – one card per service.
+// -------------------------------------------------------------
+
+$idcl-mono: ui-monospace, 'Cascadia Mono', 'Consolas', 'SFMono-Regular', monospace;
+$idcl-card: #ffffff;
+$idcl-card-2: #eef3fa;
+$idcl-ink: #15213a;
+$idcl-soft: #5f6b80;
+$idcl-line: #dbe3ee;
+
+.idcl-stage {
+  position: relative;
+  width: 100%;
+  min-height: 560px; // replaced by the measured height
+  overflow: visible;
+}
+.idcl-rope { position: absolute; inset: 0; pointer-events: none; }
+
+.idcl-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 236px;
+  height: 460px;
+  z-index: 1;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: top center;
+  border-radius: 18px;
+  outline: none;
+  &:focus-visible .idcl-face { box-shadow: 0 0 0 3px $logo-orange, 0 24px 50px -16px rgba(11, 31, 68, 0.45); }
+  &.idcl-dragging { cursor: grabbing; z-index: 3; }
+}
+.idcl-scaler {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 236px;
+  height: 460px;
+  transform-origin: 0 0;
+  perspective: 1400px;
+}
+.idcl-flipper { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+// only the face on show takes clicks
+.idcl-flipper:not(.is-flipped) .idcl-back,
+.idcl-flipper.is-flipped .idcl-front { pointer-events: none; }
+
+.idcl-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 16px 14px;
+  border-radius: 18px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  color: $idcl-ink;
+  text-align: left;
+  box-shadow:
+    0 28px 54px -18px rgba(11, 31, 68, 0.45),
+    0 10px 20px -10px rgba(11, 31, 68, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 0 0 1px rgba(4, 73, 169, 0.08);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, transparent 24%),
+      radial-gradient(rgba(4, 73, 169, 0.06) 1px, transparent 1.3px) 0 0 / 3px 3px;
+    opacity: 0.7;
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.65), transparent 42%);
+    mix-blend-mode: overlay;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  > * { position: relative; }
+}
+.idcl-card.idcl-hovering .idcl-face::after { opacity: 1; }
+.idcl-front { background: linear-gradient(165deg, $idcl-card, $idcl-card-2); }
+.idcl-back { background: linear-gradient(165deg, $idcl-card-2, $idcl-card); transform: rotateY(180deg); }
+
+.idcl-holo {
+  position: absolute !important;
+  top: 14px;
+  bottom: 14px;
+  right: 5px;
+  width: 6px;
+  border-radius: 5px;
+  background: repeating-linear-gradient(125deg, #eef3fb 0%, #c9d8ef 10%, #f6c7b3 20%, #e7ecf6 30%, #eef3fb 40%);
+  background-size: 220% 220%;
+  animation: idcl-foil 7s linear infinite;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+@keyframes idcl-foil { to { background-position: 220% 0%; } }
+
+.idcl-hole { flex-shrink: 0; width: 32px; height: 9px; margin: 0 auto 10px; border-radius: 5px; background: $logo-blue-dark; opacity: 0.85; }
+
+.idcl-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.idcl-brand { display: flex; align-items: flex-start; gap: 6px; }
+.idcl-brand-mark { width: 11px; height: 15px; margin-top: 1px; color: $logo-orange; flex-shrink: 0; }
+.idcl-brand-text {
+  display: flex;
+  flex-direction: column;
+  b { font-family: $font-family-secondary; font-weight: 800; font-size: 14px; letter-spacing: 0.04em; color: $logo-blue; line-height: 1.1; }
+  small { font-family: $idcl-mono; font-size: 6.6px; letter-spacing: 0.08em; text-transform: uppercase; color: $idcl-soft; margin-top: 2px; }
+}
+.idcl-pillars {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  span { font-family: $idcl-mono; font-size: 7px; letter-spacing: 0.1em; text-transform: uppercase; color: $idcl-soft; }
+  i { width: 16px; height: 2px; margin-top: 3px; background: $logo-orange; }
+}
+
+.idcl-photo {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  height: 146px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: #e5ebf3;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; pointer-events: none; }
+}
+.idcl-verified {
+  position: absolute !important;
+  right: -6px;
+  bottom: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, $logo-orange, #c42f04);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 0 0 3px $idcl-card;
+  svg { width: 12px; height: 12px; }
+}
+
+.idcl-card .idcl-name { // beats the theme's heading colour
+  margin: 0 0 3px;
+  font-family: $font-family-secondary;
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: $idcl-ink;
+}
+.idcl-role { margin: 0 0 6px; font-size: 9.5px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: $logo-blue; line-height: 1.3; }
+// short description on the front (2 lines)
+.idcl-card .idcl-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  margin: 0 0 10px;
+  font-size: 10.6px;
+  line-height: 1.42;
+  color: #3b4659;
+}
+.idcl-divider { width: 100%; height: 1px; margin-bottom: 10px; background: $idcl-line; }
+
+.idcl-idrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.idcl-idrow-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: $idcl-mono;
+  div { display: flex; gap: 8px; align-items: baseline; }
+  span { width: 54px; flex-shrink: 0; font-size: 7.4px; letter-spacing: 0.06em; text-transform: uppercase; color: $idcl-soft; }
+  b { font-size: 9.4px; font-weight: 600; color: $idcl-ink; }
+}
+.idcl-seal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba($logo-blue, 0.45);
+  color: $logo-blue;
+  svg { width: 11px; height: 15px; color: $logo-orange; }
+  small { font-family: $idcl-mono; font-size: 7px; font-weight: 700; letter-spacing: 0.12em; }
+}
+
+.idcl-footer {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid $idcl-line;
+  text-align: center;
+  font-family: $idcl-mono;
+  font-size: 8.2px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $idcl-soft;
+}
+
+// back
+.idcl-stripe {
+  flex-shrink: 0;
+  width: 100%;
+  height: 22px;
+  margin-bottom: 10px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(45deg, $logo-blue-dark, $logo-blue-dark 6px, $logo-blue 6px, $logo-blue 12px);
+}
+.idcl-idnum {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 6px;
+  font-family: $idcl-mono;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: $idcl-ink;
+  em { font-style: normal; color: $idcl-soft; }
+}
+.idcl-barcode {
+  display: flex;
+  align-items: flex-end;
+  flex-shrink: 0;
+  gap: 2px;
+  width: 100%;
+  height: 26px;
+  margin-bottom: 10px;
+  padding: 0 4px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #fff;
+  justify-content: space-between;
+  span { width: 2px; background: $idcl-ink; }
+}
+.idcl-card .idcl-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 8;
+  line-clamp: 8;
+  overflow: hidden;
+  margin: 0 0 10px;
+  font-size: 10.2px;
+  line-height: 1.5;
+  color: #3b4659;
+}
+.idcl-contacts {
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  li { line-height: 1.35; }
+  li + li { margin-top: 5px; }
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: $idcl-mono;
+    font-size: 9.6px;
+    font-weight: 600;
+    color: $idcl-ink;
+    text-decoration: none;
+    i { color: $logo-blue; font-size: 11px; }
+    &:hover { color: $logo-orange; }
+  }
+}
+.idcl-cta {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 40px;
+  background: $gradient-orange;
+  color: #fff !important;
+  font-family: $font-family-secondary;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 8px 18px -8px rgba($logo-orange, 0.7);
+  svg { width: 13px; height: 13px; transition: transform 0.2s ease; }
+  &:hover svg { transform: translateX(3px); }
+}
+.idcl-sig {
+  margin-top: auto;
+  .idcl-script {
+    font-family: 'Segoe Script', 'Brush Script MT', 'Snell Roundhand', cursive;
+    font-size: 17px;
+    line-height: 1.2;
+    color: $logo-blue-dark;
+  }
+  small {
+    display: block;
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid $idcl-line;
+    font-family: $idcl-mono;
+    font-size: 7.6px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $idcl-soft;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .idcl-holo { animation: none; }
+  .idcl-face::after { transition: none; }
+}
+
+// ---------- Home page "Our Services" ----------
+.k-idcards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 8px;
+
+  // tablets and phones: a swipeable row (swipe the strip to move between cards, drag a card to
+  // swing it) – three side by side would make the cards too small; tablets show two at a time
+  @media (max-width: 991.98px) {
+    display: flex;
+    gap: 8px;
+    margin: 8px -24px 0;
+    padding: 0 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+    > .idcl-stage { flex: 0 0 calc(50% - 4px); scroll-snap-align: start; }
+  }
+  @media (max-width: 575.98px) {
+    > .idcl-stage { flex-basis: 86%; scroll-snap-align: center; }
+  }
+}
+.k-idcards-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px auto 0;
+  font-size: 0.9rem;
+  color: $idcl-soft;
+  transition: opacity 0.4s ease;
+  i { color: $logo-blue; }
+  &.is-hidden { opacity: 0; }
+}

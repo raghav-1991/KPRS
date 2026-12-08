@@ -2,14 +2,17 @@ import { useMemo, useState } from 'react';
 import GlassPage from '@/components/layout/GlassPage';
 import { CtaBand, PageHero, SectionHead } from '@/components/page';
 import { LightboxGallery } from '@/components/page/more';
-import { FilterTabs, SpotlightCard } from '@/components/effects';
-import { galleryPage as gp, moreBanners } from '@/data/morePages';
+import { Eyebrow, FilterTabs, SpotlightCard } from '@/components/effects';
+import PhotoWheel from '@/components/ui/PhotoWheel';
+import { useLightbox } from '@/components/ui/Lightbox';
+import { galleryPage as gp, galleryWheel, moreBanners } from '@/data/morePages';
 
 const LABELS = { Projects: 'Projects', Products: 'Products', Works: 'Shop Floor' };
 
 // Images from https://kprs.in/gallery.php
 export default function GalleryPage() {
   const [group, setGroup] = useState('All');
+  const lightbox = useLightbox();
   const tabs = useMemo(
     () => [
       { value: 'All', label: 'All', count: gp.items.length },
@@ -40,6 +43,23 @@ export default function GalleryPage() {
           </div>
         </div>
       </section>
+
+      {/* A glimpse: a slowly turning wheel of photos, above the full gallery grid */}
+      <div className="section-lg pb-0">
+        <PhotoWheel
+          items={galleryWheel}
+          onOpen={(it) => lightbox.open({ type: 'image', src: it.full, title: it.title })}
+          label="A glimpse of KPRS: photos turning on a wheel">
+          <header className="container k-wheel-head">
+            <Eyebrow>A Glimpse</Eyebrow>
+            <h2>
+              <span>Inside KPRS Transformers.</span>
+              <span>Built in Bengaluru since 1992.</span>
+            </h2>
+            <p>From the shop floor to substations in India and abroad. Scroll on to turn the wheel; click a photo to view it.</p>
+          </header>
+        </PhotoWheel>
+      </div>
 
       <section className="section-lg">
         <div className="container">

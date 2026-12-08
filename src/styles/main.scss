@@ -34,3 +34,27 @@
 
 // Collapsing cards accordion (home page Our Services section)
 @import './collapsing-cards';
+
+// Peeps crowd (home page hero slider, bottom)
+@import './peeps';
+
+// ID cards on lanyards (home page Our Services section)
+@import './id-card';
+
+// Inner-page effects (scroll progress, hero parallax, reveals, glow grids…) – body.is-inner only
+@import './inner-fx';
+
+// About page effects (container scroll, number roll, orbit, liquid glass button)
+@import './about-fx';
+
+// Power Transformer page: 3D transformer hero, client ticker, production timeline
+@import './power-motion';
+
+// Helix Type (Process page timeline spine)
+@import './helix-type';
+
+// Photo Wheel (Gallery page "glimpse" band)
+@import './photo-wheel';
+
+// Glass Folder Cards (Services page "at a glance")
+@import './glass-folder';

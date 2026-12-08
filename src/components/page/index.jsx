@@ -3,11 +3,17 @@ import { Link } from 'react-router-dom';
 import { BlurText, Eyebrow, ShimmerButton } from '@/components/effects';
 import { company } from '@/data/kprs';
 import { contactPage } from '@/data/pages';
+import { useHeroFx } from '@/components/effects/inner';
 
-/** Full-width page banner: photo + light veil, breadcrumb, eyebrow, blur-in title and intro. */
+/**
+ * Full-width page banner: photo + light veil, breadcrumb, eyebrow, blur-in title and intro.
+ * Desktop: the photo drifts slower than the page (parallax), the text eases out as the banner
+ * scrolls away, and a soft glass spotlight follows the cursor.
+ */
 export function PageHero({ eyebrow, title, highlight = [], text, image, crumb }) {
+  const ref = useHeroFx();
   return (
-    <section className="k-page-hero">
+    <section className="k-page-hero" ref={ref}>
       <div className="k-page-hero-bg" aria-hidden="true">
         {/* image = { lg, sm } – phones download the small version */}
         <img
@@ -21,6 +27,7 @@ export function PageHero({ eyebrow, title, highlight = [], text, image, crumb })
         />
       </div>
       <div className="k-page-hero-veil" aria-hidden="true"></div>
+      <div className="k-page-hero-spot" aria-hidden="true"></div>
       <div className="container k-page-hero-inner">
         <nav className="k-crumbs" aria-label="Breadcrumb">
           <Link to="/">
@@ -59,6 +66,7 @@ export function CtaBand({ title = contactPage.quoteTitle, text = contactPage.quo
     <section className="section-box k-cta-wrap">
       <div className="k-cta k-panel">
         <div className="k-cta-glow" aria-hidden="true"></div>
+        <span className="k-cta-ring" aria-hidden="true"></span>
         <div className="container">
           <div className="row g-4 align-items-center">
             <div className="col-12 col-lg-7">

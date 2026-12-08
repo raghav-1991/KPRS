@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ShimmerButton } from '@/components/effects';
-import { BeeMark, ExperienceBadge, IsiMark, IsoBadge, StarLabelMark } from './HeroMarks';
+import { ExperienceBadge, IsiMark, IsoBadge, StarLabelMark } from './HeroMarks';
 import buildingLg from '@/assets/images/kprs/hero-building-2400.webp';
 import buildingSm from '@/assets/images/kprs/hero-building-1280.webp';
 import transformerLg from '@/assets/images/kprs/hero-transformer-2400.webp';
 import transformerSm from '@/assets/images/kprs/hero-transformer-1280.webp';
 import buildingXs from '@/assets/images/kprs/hero-building-800.webp';
 import transformerXs from '@/assets/images/kprs/hero-transformer-800.webp';
+import PeepsCrowd from '@/components/ui/PeepsCrowd';
+
+// Crowd along the bottom of the slider: original illustrations of KPRS people – engineers,
+// technicians, inspectors – in hard hats, hi-vis and KPRS blue (15 × 320×432 WebP, ~13 KB each)
+const PEEPS = Object.values(import.meta.glob('@/assets/images/crowd/*.webp', { eager: true, import: 'default' }));
 
 /*
  * Hero slider – motion borrowed from the 21st.dev "Sketch City Hero":
@@ -88,7 +93,10 @@ const wordsIn = (lines) => lines.reduce((n, l) => n + l.length, 0);
 
 // ---------------------------------------------------------------- Slide 1
 const EXP_TITLE = [
-  [['34', true], ['Years', true]],
+  [
+    ['34', true],
+    ['Years', true],
+  ],
   [['Experience']],
 ];
 
@@ -109,8 +117,8 @@ function ExperienceSlide({ active }) {
           <Count value={220} active={active} delay={statsDelay} /> kV class.
         </p>
         <p className="k-hs-blurb k-fade" style={{ animationDelay: `${(after + 0.12).toFixed(2)}s` }}>
-          Engineering reliable power solutions – quality-driven, customised distribution and power transformers for industrial and infrastructure
-          applications, built in Bengaluru.
+          Engineering reliable power solutions – quality-driven, customised distribution and power transformers for industrial and
+          infrastructure applications, built in Bengaluru.
         </p>
         <div className="k-hs-actions k-fade" style={{ animationDelay: `${(after + 0.24).toFixed(2)}s` }}>
           <ShimmerButton href="/power-transformer">Explore Products</ShimmerButton>
@@ -135,13 +143,15 @@ function ExperienceSlide({ active }) {
 
 // ---------------------------------------------------------------- Slide 2
 const CERT_TITLE = [
-  [['Star', true], ['Rated', true]],
+  [
+    ['Star', true],
+    ['Rated', true],
+  ],
   [['Transformers']],
 ];
 
 const MARKS = [
   { Mark: IsiMark, label: 'ISI Marked', cls: 'is-isi' },
-  { Mark: BeeMark, label: 'BEE Licensed', cls: 'is-bee' },
   { Mark: StarLabelMark, label: 'Power Savings Guide', cls: 'is-star' },
 ];
 
@@ -166,12 +176,15 @@ function CertifiedSlide({ active }) {
           <span>More stars, more savings</span>
         </div>
         <p className="k-hs-stats k-fade" style={{ animationDelay: `${(after + 0.1).toFixed(2)}s` }}>
-          Up to <Count value={50} active={active} delay={statsDelay} /> MVA, <Count value={220} active={active} delay={statsDelay} /> kV class,{' '}
-          <Count value={5} active={active} delay={statsDelay} />
-          -star efficiency.
+          Up to <Count value={50} active={active} delay={statsDelay} /> MVA, up to <Count value={220} active={active} delay={statsDelay} />{' '}
+          kV class.
         </p>
         <div className="k-hs-actions k-fade" style={{ animationDelay: `${(after + 0.3).toFixed(2)}s` }}>
-          <ShimmerButton href="https://kprs.in/images/KPRS%20Transformers%20approved%20by%20BIS%20%26%20BEE.pdf" target="_blank" rel="noopener noreferrer">
+          <ShimmerButton
+            href="https://kprs.in/images/KPRS%20Transformers%20approved%20by%20BIS%20%26%20BEE.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             View Certificates
           </ShimmerButton>
           <a className="k-hs-ghost" href="mailto:sales@kprsindia.com">
@@ -184,7 +197,7 @@ function CertifiedSlide({ active }) {
       <div className="k-hs-aside">
         <div className="k-hs-marks">
           {MARKS.map(({ Mark, label, cls }, i) => (
-            <figure key={label} className={`k-hs-float k-mark-card ${cls} k-pop`} style={{ "--d": `${(0.5 + i * 0.18).toFixed(2)}s` }}>
+            <figure key={label} className={`k-hs-float k-mark-card ${cls} k-pop`} style={{ '--d': `${(0.5 + i * 0.18).toFixed(2)}s` }}>
               <div className="k-mark-art">
                 <Mark />
               </div>
@@ -328,11 +341,24 @@ export default function HomeHero() {
               ref={(node) => {
                 if (node) node.inert = i !== active; // hidden slides: not focusable
               }}
-              className={`k-hs k-hs--${key}${state}`} key={key} aria-hidden={i !== active} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${count}`}>
+              className={`k-hs k-hs--${key}${state}`}
+              key={key}
+              aria-hidden={i !== active}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${count}`}
+            >
               <div className="k-hs-bg">
                 <picture>
                   <source media="(max-width: 767px)" srcSet={`${xs} 800w, ${sm} 1280w`} sizes="100vw" />
-                  <img src={lg} alt={alt} width="2400" height="1600" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+                  <img
+                    src={lg}
+                    alt={alt}
+                    width="2400"
+                    height="1600"
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={i === 0 ? 'high' : 'auto'}
+                  />
                 </picture>
               </div>
               <div className="k-hs-veil" aria-hidden="true"></div>
@@ -342,6 +368,9 @@ export default function HomeHero() {
             </div>
           );
         })}
+
+        {/* Crowd of illustrated people drifting along the bottom (21st.dev hero effect) */}
+        <PeepsCrowd images={PEEPS} count={10} className="k-hero-crowd" />
 
         {/* Controls */}
         <div className="k-hs-controls">

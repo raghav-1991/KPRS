@@ -1,0 +1,169 @@
+// About page effects (components in src/components/effects/about.jsx).
+// Adapted from popular 21st.dev components; they sit inside the existing glass layout.
+$ab-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+.theme-light {
+  // ---------- Container scroll + parallax ("Who we are" photo) ----------
+  .k-about-stack.fx-cs {
+    perspective: 1400px;
+    .k-media-frame {
+      transform-origin: 50% 100%;
+      transform: rotateX(calc((1 - var(--cs, 1)) * 22deg)) scale(calc(0.9 + var(--cs, 1) * 0.1));
+      box-shadow:
+        0 calc(24px + (1 - var(--cs, 1)) * 30px) 60px -24px rgba(22, 24, 26, 0.35),
+        0 0 0 1px rgba(255, 255, 255, 0.6);
+      will-change: transform;
+      img { translate: 0 calc(var(--px, 0) * -6%); transform: scale(1.14); }
+      &:hover img { transform: scale(1.18); }
+    }
+    .k-about-badge { translate: 0 calc(var(--px, 0) * -36px); }
+  }
+
+  // ---------- Number roll (stat tiles) ----------
+  // gradient text (background-clip) does not reach the moving digit strips, so the roll uses solid brand blue
+  .k-roll { display: inline-flex; align-items: baseline; color: $logo-blue; -webkit-text-fill-color: $logo-blue; }
+  .k-roll-suffix { white-space: pre; }
+  .k-stat-tile strong.is-roll { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: $logo-blue; }
+  .k-roll-digit {
+    display: inline-block;
+    overflow: hidden;
+    height: 1.1em;
+    line-height: 1.1em;
+    vertical-align: bottom;
+    // soft fade at the top and bottom edge of each digit window
+    -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+    mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  }
+  .k-roll-strip {
+    display: flex;
+    flex-direction: column;
+    transform: translateY(0);
+    transition: transform 2s $ab-ease calc(var(--i, 0) * 0.12s);
+    > span { height: 1.1em; text-align: center; }
+  }
+  .k-roll.is-in .k-roll-strip { transform: translateY(calc(var(--d) * -5%)); }
+
+  // ---------- Orbit (core values around the Directors mark) ----------
+  .k-orbit {
+    --r: 66px;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: calc(var(--r) * 2 + 40px);
+    height: calc(var(--r) * 2 + 40px);
+    margin: -18px 0 -10px;
+    &:hover .k-orbit-spin, &:hover .k-orbit-node i { animation-play-state: paused; }
+  }
+  .k-orbit-path {
+    position: absolute;
+    inset: 20px;
+    border: 1px dashed rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+  }
+  .k-orbit-spin {
+    position: absolute;
+    inset: 0;
+    animation: k-orbit-spin 28s linear infinite;
+  }
+  .k-orbit-node {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    transform: rotate(var(--a)) translateX(var(--r));
+    transition: background 0.3s ease, scale 0.3s $ab-ease;
+    i {
+      font-size: 0.95rem;
+      line-height: 1;
+      // keep the icon upright while the ring turns
+      transform: rotate(calc(-1 * var(--a)));
+      animation: k-orbit-counter 28s linear infinite;
+    }
+    &:hover { background: rgba(255, 255, 255, 0.36); scale: 1.15; }
+  }
+  .k-orbit-core { position: relative; z-index: 1; }
+  .k-director-card .k-orbit .k-director-mark { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.06), 0 0 30px rgba(255, 255, 255, 0.18); }
+
+  // ---------- Liquid glass button ----------
+  .k-liquid-btn {
+    --lx: 50%;
+    --ly: 0%;
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    overflow: hidden;
+    padding: 15px 30px;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.22));
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    backdrop-filter: blur(14px) saturate(180%);
+    box-shadow:
+      0 18px 40px -20px rgba($logo-blue, 0.55),
+      inset 0 1px 1px rgba(255, 255, 255, 0.95),
+      inset 0 -10px 18px -10px rgba($logo-blue, 0.28),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+    color: $logo-blue;
+    font-family: $font-family-secondary;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    transition: transform 0.45s $ab-ease, box-shadow 0.45s ease;
+    // fixed top highlight – the "lens" edge
+    &:before {
+      content: '';
+      position: absolute;
+      inset: 1px 12% auto;
+      z-index: -1;
+      height: 45%;
+      border-radius: 999px;
+      background: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
+      opacity: 0.7;
+    }
+    i { margin-left: 10px; transition: transform 0.35s $ab-ease; }
+    &:hover {
+      color: $logo-blue;
+      transform: translateY(-2px) scale(1.03);
+      box-shadow:
+        0 26px 50px -22px rgba($logo-blue, 0.6),
+        inset 0 1px 1px rgba(255, 255, 255, 1),
+        inset 0 -12px 22px -10px rgba($logo-orange, 0.3),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+      i { transform: translateX(4px); }
+    }
+    &:active { transform: scale(0.97); transition-duration: 0.15s; }
+    &:focus-visible { outline: 2px solid $logo-blue; outline-offset: 3px; }
+  }
+  .k-liquid-sheen {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(120px circle at var(--lx) var(--ly), rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 60%);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    mix-blend-mode: soft-light;
+  }
+  .k-liquid-btn:hover .k-liquid-sheen { opacity: 1; }
+  .k-liquid-label { position: relative; display: inline-flex; align-items: center; }
+
+  // ---------- Client logos in "Industries & Customers" (home page marquee) ----------
+  .k-about-clients { margin-top: 40px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .k-orbit-spin, .k-orbit-node i { animation: none; }
+    .k-roll-strip { transition: none; }
+  }
+}
+
+@keyframes k-orbit-spin { to { rotate: 360deg; } }
+@keyframes k-orbit-counter { from { rotate: 0deg; } to { rotate: -360deg; } }

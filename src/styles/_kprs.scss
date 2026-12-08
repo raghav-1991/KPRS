@@ -736,16 +736,16 @@ $radius-lg: 1.25em;
       letter-spacing: 1.2px;
       text-transform: uppercase;
     }
-    &.is-isi { top: 8%; left: 4%; }
-    &.is-bee { top: 30%; right: 0; }
-    &.is-star { bottom: 4%; left: 24%; }
+    // two marks on a diagonal (the BEE card was removed)
+    &.is-isi { top: 12%; left: 8%; }
+    &.is-star { bottom: 8%; right: 4%; }
     @include breakpoint-less(md) {
       position: relative;
       width: 31%;
       max-width: 128px;
       padding: 10px 10px 8px;
       border-radius: 14px;
-      &.is-isi, &.is-bee, &.is-star { top: auto; right: auto; bottom: auto; left: auto; }
+      &.is-isi, &.is-star { top: auto; right: auto; bottom: auto; left: auto; }
       figcaption { font-size: 0.56rem; letter-spacing: 0.6px; }
     }
   }

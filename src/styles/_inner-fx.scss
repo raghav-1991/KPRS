@@ -1,0 +1,325 @@
+// -------------------------------------------------------------
+// Inner-page effects (21st.dev-style), KPRS light glass theme.
+// Scoped to body.is-inner (set by GlassPage on every route except the home page),
+// so the home page, header and footer are untouched. JS: components/effects/inner.jsx
+// -------------------------------------------------------------
+
+$fx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+$fx-line: linear-gradient(90deg, $logo-blue, $logo-blue-light 45%, $logo-orange);
+
+@property --fx-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes fx-spin { to { --fx-a: 360deg; } }
+@keyframes fx-rise { from { opacity: 0; transform: translateY(16px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes fx-pan { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+@keyframes fx-edge { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+@keyframes fx-pulse { 0% { box-shadow: 0 0 0 0 rgba($logo-blue, 0.35); } 100% { box-shadow: 0 0 0 14px rgba($logo-blue, 0); } }
+
+// Animated gradient ring on the border of a rounded, position:relative parent
+@mixin fx-ring($w: 1.5px, $speed: 6s) {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: $w;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--fx-a), transparent 0 62%, rgba($logo-blue, 0.85) 76%, rgba($logo-orange, 0.9) 86%, transparent 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: fx-spin $speed linear infinite;
+}
+
+// ---------- Scroll progress (top of the viewport) ----------
+.fx-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  height: 3px;
+  pointer-events: none;
+  span {
+    display: block;
+    height: 100%;
+    background: $fx-line;
+    box-shadow: 0 0 10px rgba($logo-blue, 0.45);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    border-radius: 0 3px 3px 0;
+  }
+}
+
+.theme-light.is-inner {
+  // ---------- Page hero: parallax, spotlight, staged entrance ----------
+  .k-page-hero-bg { translate: 0 var(--hero-y, 0px); will-change: translate; }
+  .k-page-hero-inner {
+    opacity: calc(1 - var(--hero-p, 0) * 1.1);
+    translate: 0 calc(var(--hero-p, 0) * -48px);
+  }
+  .k-page-hero-spot {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    background: radial-gradient(460px circle at var(--sx, 50%) var(--sy, 50%), rgba(255, 255, 255, 0.5), rgba($logo-blue, 0.07) 45%, transparent 70%);
+  }
+  .k-page-hero.is-lit .k-page-hero-spot { opacity: 1; }
+  // light running along the bottom edge of the banner
+  .k-page-hero:after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba($logo-blue, 0.55), rgba($logo-orange, 0.6), transparent) no-repeat;
+    background-size: 40% 100%;
+    animation: fx-edge 7s ease-in-out infinite alternate;
+  }
+  .k-page-hero-inner {
+    .k-crumbs { animation: fx-rise 0.7s $fx-ease both; }
+    .k-eyebrow { animation: fx-rise 0.7s 0.12s $fx-ease both; }
+    .k-page-lead { animation: fx-rise 0.9s 0.45s $fx-ease both; }
+  }
+
+  // ---------- Highlighted heading words: slow gradient pan ----------
+  .k-page-title .k-text-gradient,
+  .k-section-title .k-text-gradient {
+    background-image: linear-gradient(90deg, $logo-blue-dark, $logo-blue 30%, $logo-orange 50%, $logo-blue 70%, $logo-blue-dark);
+    background-size: 200% 100%;
+    animation: fx-pan 8s linear infinite;
+  }
+
+  // ---------- Image curtain reveal ----------
+  .fx-curtain {
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 1.2s $fx-ease;
+    img, iframe { scale: 1.16; transition: scale 1.6s $fx-ease, transform 0.8s ease; }
+    &.fx-in {
+      clip-path: inset(-80px);
+      img, iframe { scale: 1; }
+    }
+  }
+
+  // ---------- Staggered checklists ----------
+  .fx-list > li {
+    opacity: 0;
+    translate: -12px 0;
+    transition: opacity 0.5s ease, translate 0.6s $fx-ease;
+    transition-delay: calc(var(--i, 0) * 45ms);
+  }
+  .fx-list.fx-in > li { opacity: 1; translate: 0 0; }
+
+  // ---------- Magnetic buttons (desktop) ----------
+  a.k-btn.fx-magnetic, button.k-btn.fx-magnetic { transition: transform 0.2s ease, box-shadow 0.2s ease, translate 0.35s $fx-ease; }
+  a.k-hs-ghost.fx-magnetic { transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, translate 0.35s $fx-ease; }
+
+  // ---------- Glowing-border grids (Services list, client wall) ----------
+  .fx-glow-grid > * { position: relative; }
+  .fx-glow-grid > *:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 1.5px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    background: radial-gradient(240px circle at var(--gx, -999px) var(--gy, -999px), rgba($logo-blue, 0.8), rgba($logo-orange, 0.5) 40%, transparent 72%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .fx-glow-grid:hover > *:after { opacity: 1; }
+
+  // ---------- CTA band: rotating light around the glass panel ----------
+  .k-cta-ring:before { @include fx-ring(1.5px, 7s); }
+  .k-cta-ring { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+
+  // ---------- Overview highlight tiles: light sweep on hover ----------
+  .k-highlight {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.35s $fx-ease, box-shadow 0.35s ease, border-color 0.35s ease;
+    &:after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(110deg, transparent 30%, rgba($logo-blue, 0.1) 50%, transparent 70%);
+      transform: translateX(-120%);
+      transition: transform 0.9s $fx-ease;
+    }
+    &:hover {
+      transform: translateY(-3px);
+      border-color: rgba($logo-blue, 0.25);
+      box-shadow: 0 18px 34px -20px rgba($logo-blue, 0.45);
+      &:after { transform: translateX(120%); }
+    }
+  }
+
+  // ---------- Spec tables: accent bar + sweep on the hovered row ----------
+  .k-spec-row {
+    position: relative;
+    background-image: linear-gradient(90deg, rgba($logo-blue, 0.08), rgba($logo-blue, 0) 85%);
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+    transition: background-size 0.55s $fx-ease;
+    &:before {
+      content: '';
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      left: 0;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: linear-gradient(180deg, $logo-blue, $logo-orange);
+      transform: scaleY(0);
+      transition: transform 0.35s $fx-ease;
+    }
+    &:hover {
+      background-size: 100% 100%;
+      &:before { transform: scaleY(1); }
+      .k-spec-label { color: $logo-blue; }
+    }
+  }
+  .k-spec-label { transition: color 0.3s ease; }
+
+  // ---------- Process: sticky stage bar + filling timeline ----------
+  .k-step-nav-wrap { position: sticky; top: 88px; @media (max-width: 991.98px) { top: 76px; } }
+  // frosted rail behind the chips, so text scrolling underneath stays readable
+  .k-step-nav {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 6px;
+    border-radius: 40px;
+    @include glass(0.6, 16px);
+    @media (max-width: 767.98px) { padding-bottom: 6px; }
+  }
+  a.k-step-chip {
+    transition: transform 0.25s ease, border-color 0.25s ease, background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+    &.is-done span { color: $logo-orange; }
+    &.is-active {
+      border-color: transparent;
+      background: $gradient;
+      color: white;
+      box-shadow: 0 12px 26px -12px rgba($logo-blue, 0.75);
+      span { color: rgba(255, 255, 255, 0.8); }
+    }
+  }
+  .k-tl-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    z-index: 1;
+    width: 2px;
+    margin-left: -1px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, $logo-blue, $logo-blue-light 50%, $logo-orange);
+    box-shadow: 0 0 12px rgba($logo-blue, 0.45);
+    transform-origin: 50% 0;
+    transform: scaleY(0);
+    pointer-events: none;
+    @media (max-width: 767.98px) { left: 23px; }
+  }
+  .k-tl-node { transition: filter 0.5s ease, opacity 0.5s ease, scale 0.5s $fx-ease; filter: grayscale(0.85); opacity: 0.7; }
+  .k-tl-item.is-passed .k-tl-node { filter: none; opacity: 1; scale: 1.06; animation: fx-pulse 1.6s ease-out 1; }
+
+  // ---------- Forms: animated fields ----------
+  .k-field {
+    position: relative;
+    > span { transition: color 0.25s ease, translate 0.3s $fx-ease; }
+    input, select, textarea { display: block; transition: border-color 0.2s ease, box-shadow 0.3s ease, background 0.3s ease; }
+    &:after {
+      content: '';
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: $fx-line;
+      transform: scaleX(0);
+      transition: transform 0.5s $fx-ease;
+      pointer-events: none;
+    }
+    &:focus-within {
+      > span { color: $logo-blue; translate: 4px 0; }
+      &:after { transform: scaleX(1); }
+      input, select, textarea { background: rgba(255, 255, 255, 0.96); box-shadow: 0 0 0 4px rgba($logo-blue, 0.1), 0 14px 30px -20px rgba($logo-blue, 0.55); }
+    }
+    &:has(input:user-valid, textarea:user-valid) > span:after {
+      content: '\2713';
+      margin-left: 6px;
+      color: #1f9d55;
+      font-weight: 700;
+    }
+    input:user-invalid, textarea:user-invalid { border-color: rgba($logo-orange, 0.55); }
+  }
+
+  // ---------- Clients: soft edges on the logo marquees ----------
+  .k-client-marquee .k-marquee {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  // ---------- Gallery projects + certificate badges: light ring on hover ----------
+  .k-project-card, .k-cert-badge {
+    position: relative;
+    &:after { @include fx-ring(1.5px, 4s); opacity: 0; transition: opacity 0.35s ease; }
+    &:hover:after { opacity: 1; }
+  }
+  .k-cert-badge {
+    transition: transform 0.35s $fx-ease, box-shadow 0.35s ease;
+    i { transition: transform 0.5s $fx-ease; }
+    &:hover { transform: translateY(-3px); box-shadow: 0 18px 36px -20px rgba($logo-blue, 0.45); i { transform: rotate(-12deg) scale(1.08); } }
+  }
+
+  // ---------- Careers: team cards as tilt cards ----------
+  .k-area-card.k-spotlight {
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    > .k-area-veil, > .k-area-title { position: absolute; }
+    > .k-area-veil { z-index: 1; }
+    > .k-area-title { z-index: 3; transition: translate 0.4s $fx-ease; }
+    > .k-spotlight-glow { z-index: 2; background: radial-gradient(300px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(255, 255, 255, 0.28), transparent 60%); }
+    &:hover > .k-area-title { translate: 0 -6px; }
+  }
+
+  // ---------- Scroll text reveal ----------
+  .fx-reveal-text span { transition: opacity 0.2s linear; }
+}
+
+// ---------- Lighter on phones / tablets ----------
+@media (max-width: 991.98px) {
+  .theme-light.is-inner {
+    .k-cta-ring:before { animation: none; --fx-a: 210deg; opacity: 0.55; }
+    .k-page-title .k-text-gradient, .k-section-title .k-text-gradient { animation: none; background-position: 30% 50%; }
+  }
+}
+
+// ---------- Reduced motion ----------
+@media (prefers-reduced-motion: reduce) {
+  .fx-progress span { transition: none; }
+  .theme-light.is-inner {
+    .k-page-hero-inner .k-crumbs, .k-page-hero-inner .k-eyebrow, .k-page-hero-inner .k-page-lead { animation: none; }
+    .k-page-hero:after, .k-cta-ring:before, .k-project-card:after, .k-cert-badge:after { animation: none; }
+    .k-page-title .k-text-gradient, .k-section-title .k-text-gradient { animation: none; }
+    .k-tl-item.is-passed .k-tl-node { animation: none; }
+    .k-highlight:after { display: none; }
+  }
+}

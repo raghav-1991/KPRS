@@ -1,6 +1,7 @@
 import GlassPage from '@/components/layout/GlassPage';
 import { CtaBand, PageHero, SectionHead } from '@/components/page';
 import { ShimmerButton, SpotlightCard, Tags } from '@/components/effects';
+import ServicesGlance from '@/components/page/ServicesGlance';
 import { services } from '@/data/kprs';
 import { banners, serviceFeatures, servicesIntro } from '@/data/pages';
 
@@ -26,6 +27,9 @@ export default function ServicesPage() {
         </div>
       </section>
 
+      {/* Services at a glance: glass folders that open onto each service below */}
+      <ServicesGlance />
+
       {/* Service details */}
       <section className="section-box">
         <div className="section-lg k-panel">
@@ -33,7 +37,7 @@ export default function ServicesPage() {
             <SectionHead eyebrow="Services" title="Repairs · AMC" highlight={['AMC']} center />
             <div className="k-zigzag">
               {services.map((s, i) => (
-                <article className={`k-zz-item${i % 2 ? ' is-reverse' : ''}`} key={s.title}>
+                <article className={`k-zz-item${i % 2 ? ' is-reverse' : ''}`} key={s.title} id={`service-${s.short.toLowerCase()}`}>
                   <div className="k-zz-media" data-cue={i % 2 ? 'slideInRight' : 'slideInLeft'}>
                     <img src={s.image} alt={s.title} loading="lazy" />
                   </div>

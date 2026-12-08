@@ -1,0 +1,49 @@
+// -------------------------------------------------------------
+// Helix Type (components/ui/HelixType.jsx) – used as the Process page's timeline spine.
+// -------------------------------------------------------------
+
+.k-helix {
+  position: relative;
+  font-family: $font-family-secondary;
+}
+.k-helix-canvas {
+  // one screen tall; the component moves it down the box with the viewport and draws only what is on screen
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  will-change: transform;
+}
+
+// Process timeline: the helix replaces the plain centre line (desktop / tablet landscape)
+.theme-light .k-timeline.has-helix {
+  > .k-tl-helix {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    z-index: 1;
+    width: 132px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    // soften the helix where it starts and ends
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 120px, #000 calc(100% - 120px), transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 120px, #000 calc(100% - 120px), transparent 100%);
+  }
+  &::before,
+  > .k-tl-fill { display: none; }
+  .k-tl-item { gap: 150px; }
+
+  @include breakpoint-less(lg) {
+    > .k-tl-helix { width: 112px; }
+    .k-tl-item { gap: 124px; }
+  }
+  // phones / portrait tablets: the column is too narrow for type; keep the original line
+  @include breakpoint-less(md) {
+    > .k-tl-helix { display: none; }
+    &::before,
+    > .k-tl-fill { display: block; }
+    .k-tl-item { gap: 18px; }
+  }
+}

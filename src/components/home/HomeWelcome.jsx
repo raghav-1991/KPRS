@@ -54,6 +54,7 @@ export default function HomeWelcome() {
           {welcome.homeStats.map((s) => (
             <div className="k-stat" key={s.label}>
               <h3 className="k-stat-value">
+                {s.prefix && <small className="k-num-prefix">{s.prefix}</small>}
                 <NumberTicker value={s.value} start={s.start ?? 0} suffix={s.suffix ?? ''} />
               </h3>
               <p className="k-stat-label">{s.label}</p>

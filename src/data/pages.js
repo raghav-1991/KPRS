@@ -32,7 +32,7 @@ export const powerTransformer = {
   // figures from the "Description" table + company profile
   highlights: [
     { value: '5 – 50', unit: 'MVA', label: 'Product Range' },
-    { value: '220', unit: 'kV', label: 'Voltage Class' },
+    { prefix: 'Up to', value: '220', unit: 'kV', label: 'Voltage Class' },
     { value: '17', unit: 'Position', label: 'On-Load Type' },
   ],
   specs: [

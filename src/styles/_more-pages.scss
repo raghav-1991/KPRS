@@ -130,6 +130,10 @@ $k-ease: cubic-bezier(0.22, 1, 0.36, 1);
     @include breakpoint-less(md) { grid-template-columns: repeat(2, 1fr); }
     &.is-few { grid-template-columns: repeat(3, 1fr); max-width: 980px; margin: 0 auto; @include breakpoint-less(md) { grid-template-columns: repeat(2, 1fr); } }
     &.is-event { grid-template-columns: repeat(4, 1fr); margin-top: 20px; @include breakpoint-less(md) { grid-template-columns: repeat(2, 1fr); } }
+    // 5 photos: first is a 2x2 feature tile; 10 photos: first two are. Fills the 4-column grid with no gaps.
+    &.is-event.is-5 > .k-focus-card:first-child,
+    &.is-event.is-10 > .k-focus-card:nth-child(-n + 2) { grid-column: span 2; grid-row: span 2; aspect-ratio: auto !important; @include breakpoint-less(md) { grid-row: auto; aspect-ratio: 16 / 10 !important; } }
+    &.is-facility { @include breakpoint-less(md) { grid-template-columns: 1fr 1fr; gap: 10px; } }
   }
   .k-focus-card {
     position: relative;
@@ -235,8 +239,14 @@ $k-ease: cubic-bezier(0.22, 1, 0.36, 1);
     border-radius: 1em;
     animation: k-float 6s ease-in-out infinite;
     strong { display: block; color: $logo-blue; font-family: $font-family-secondary; font-size: 1.8rem; font-weight: 700; line-height: 1; }
-    span { color: $dark; font-size: 0.85rem; }
-    @include breakpoint-less(sm) { left: 10px; bottom: 10px; }
+    > span { color: $dark; font-size: 0.85rem; }
+    @include breakpoint-less(sm) {
+      left: 10px;
+      bottom: 10px;
+      padding: 10px 14px;
+      strong { font-size: 1.3rem; }
+      > span { font-size: 0.75rem; }
+    }
   }
   .k-director-card {
     position: relative;
@@ -247,7 +257,7 @@ $k-ease: cubic-bezier(0.22, 1, 0.36, 1);
     text-align: center;
     box-shadow: 0 30px 60px -28px rgba($logo-blue, 0.8);
     strong { display: block; margin-top: 18px; font-family: $font-family-secondary; font-size: 1.35rem; font-weight: 600; }
-    span { color: rgba(255, 255, 255, 0.8); font-size: 0.92rem; }
+    > span { color: rgba(255, 255, 255, 0.8); font-size: 0.92rem; }
   }
   .k-director-mark {
     display: inline-grid;
@@ -401,8 +411,9 @@ $k-ease: cubic-bezier(0.22, 1, 0.36, 1);
     height: 96px;
     padding: 12px 18px;
     border-radius: 1em;
-    img { max-width: 100%; max-height: 100%; object-fit: contain; filter: grayscale(1); opacity: 0.75; transition: filter 0.3s, opacity 0.3s; }
-    &:hover img { filter: none; opacity: 1; }
+    // logos always in their original colours; hover only zooms slightly
+    img { max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply; transition: transform 0.35s $k-ease; }
+    &:hover img { transform: scale(1.06); }
   }
   .k-logo-wall {
     display: grid;
@@ -550,3 +561,160 @@ $k-ease: cubic-bezier(0.22, 1, 0.36, 1);
     .k-about-badge { animation: none; }
   }
 }
+
+// About "1992 Established" badge sits on the blue factory floor: denser frost keeps the text readable
+.theme-light.is-glass .k-about-badge { @include glass(0.78, 16px); }
+
+// ---------- About page – company profile sections ----------
+.theme-light {
+  .k-about-belief {
+    position: relative;
+    max-width: 880px;
+    margin: 56px auto 0;
+    padding: 22px 28px 22px 64px;
+    border-left: 3px solid rgba($logo-orange, 0.6);
+    border-radius: 0 1em 1em 0;
+    background: linear-gradient(90deg, rgba($logo-blue, 0.06), rgba(255, 255, 255, 0));
+    color: $dark;
+    font-family: $font-family-secondary;
+    font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+    font-weight: 500;
+    line-height: 1.55;
+    i { position: absolute; left: 22px; top: 14px; color: rgba($logo-blue, 0.35); font-size: 2rem; }
+    @include breakpoint-less(sm) { margin-top: 40px; padding: 18px 18px 18px 50px; i { left: 14px; font-size: 1.6rem; } }
+  }
+  .k-sub-title { margin: 56px 0 22px; color: $dark; font-size: 1.35rem; font-weight: 500; }
+
+  // product range
+  .k-range-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    @include breakpoint-less(lg) { grid-template-columns: repeat(2, 1fr); }
+    @include breakpoint-less(sm) { grid-template-columns: 1fr; }
+  }
+  .k-range-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: 1em;
+    color: $dark;
+    font-family: $font-family-secondary;
+    font-weight: 500;
+    transition: transform 0.35s $k-ease, box-shadow 0.35s ease;
+    .k-range-name { flex: 1; }
+    .k-range-go { color: $logo-blue; transition: transform 0.3s $k-ease; }
+  }
+  a.k-range-item:hover {
+    color: $logo-blue;
+    transform: translateY(-3px);
+    box-shadow: 0 18px 36px -20px rgba($logo-blue, 0.45);
+    .k-range-go { transform: rotate(45deg); }
+  }
+
+  // why choose us – 3 × 2 numbered cards
+  .k-why-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    @include breakpoint-less(lg) { grid-template-columns: repeat(2, 1fr); }
+    @include breakpoint-less(sm) { grid-template-columns: 1fr; }
+  }
+  .k-why-item .k-bento-num { font-size: 2.6rem; font-weight: 700; line-height: 1; }
+
+  // core values
+  .k-values {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+    @include breakpoint-less(lg) { grid-template-columns: repeat(3, 1fr); }
+    @include breakpoint-less(sm) { grid-template-columns: repeat(2, 1fr); }
+  }
+  .k-value {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 22px 14px;
+    border-radius: 1em;
+    color: $dark;
+    font-family: $font-family-secondary;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: center;
+    transition: transform 0.35s $k-ease;
+    i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: $gradient; color: white; font-size: 1.2rem; transition: transform 0.5s $k-ease; }
+    &:hover { transform: translateY(-4px); i { transform: rotate(-10deg) scale(1.08); } }
+  }
+
+  // quality credentials
+  .k-cred-label { margin-bottom: 14px; color: $dark; font-family: $font-family-secondary; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  .k-creds { display: grid; gap: 14px; }
+  .k-cred {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 24px;
+  }
+  .k-cred-code {
+    min-width: 120px;
+    background: $gradient;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-family: $font-family-secondary;
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1.1;
+    @include breakpoint-less(sm) { min-width: 86px; font-size: 1.35rem; }
+  }
+  .k-cred-text { color: $dark; line-height: 1.5; }
+
+  // target customers
+  .k-customers .k-chip { white-space: normal; }
+  .k-customers .k-app-label { flex-basis: 100%; margin: 0 0 4px; text-align: center; }
+  .k-reach {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 22px 0 0;
+    color: $logo-blue-dark;
+    font-family: $font-family-secondary;
+    font-weight: 500;
+    text-align: center;
+    i { color: $logo-orange; font-size: 1.2rem; }
+  }
+}
+
+.theme-light.is-glass {
+  .k-range-item, .k-value { @include glass(0.55, 14px); }
+}
+
+// Director card with two names
+.theme-light .k-director-card strong + strong { margin-top: 6px; }
+// Corner numbers on bento / why-choose cards (the spotlight card rule would otherwise make them inline)
+.theme-light .k-spotlight.k-bento-item > .k-bento-num { position: absolute; z-index: 0; }
+
+// Phones: keep "50 MVA" on one line; stack the credential code above its description
+@media (max-width: 575.98px) {
+  .theme-light {
+    .k-stat-tile { padding: 20px 10px; strong { white-space: nowrap; font-size: 1.6rem; } }
+    .k-cred { flex-direction: column; align-items: flex-start; gap: 4px; padding: 18px 20px; }
+  }
+}
+
+// "Up to" prefix above the number on stat tiles (StatTiles, HighlightRow, home stats)
+.k-num-prefix {
+  display: block;
+  margin-bottom: 0.2em;
+  font-size: 0.36em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.k-highlight strong > .k-num-prefix { font-size: 0.5em; }

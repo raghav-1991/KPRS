@@ -108,7 +108,7 @@
       line-height: 1.1;
       small { color: $logo-orange; font-size: 0.6em; font-weight: 700; }
     }
-    span { display: block; margin-top: 4px; color: $dark; font-size: 0.78rem; letter-spacing: 1px; text-transform: uppercase; }
+    > span { display: block; margin-top: 4px; color: $dark; font-size: 0.78rem; letter-spacing: 1px; text-transform: uppercase; }
   }
   .k-spec-table {
     max-width: 980px;

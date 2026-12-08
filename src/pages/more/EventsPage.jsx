@@ -23,7 +23,10 @@ export default function EventsPage() {
                   <span className="k-tag k-tag-improvement">{e.tag}</span>
                   <h2 className="k-stl-title">{e.title}</h2>
                   <p className="k-lead">{e.text}</p>
-                  <LightboxGallery items={e.images.map((src) => ({ src, full: src, title: e.title }))} className="is-event" />
+                  <LightboxGallery
+                    items={e.images.map((src) => ({ src, full: src, title: e.title }))}
+                    className={`is-event is-${e.images.length}`}
+                  />
                 </div>
               </article>
             ))}

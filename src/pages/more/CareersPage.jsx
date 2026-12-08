@@ -109,14 +109,14 @@ export default function CareersPage() {
             <SectionHead eyebrow="Teams" title="Where You Could Work" highlight={['Work']} center />
             <div className="k-area-grid" data-cues="slideInUp">
               {cr.areas.map((a) => (
-                <div className="k-area-card" key={a.title}>
+                <SpotlightCard className="k-area-card" key={a.title} tilt>
                   <img src={a.image} alt="" loading="lazy" />
                   <span className="k-area-veil" aria-hidden="true"></span>
                   <span className="k-area-title">
                     <i className={`bi ${a.icon}`}></i>
                     {a.title}
                   </span>
-                </div>
+                </SpotlightCard>
               ))}
             </div>
           </div>

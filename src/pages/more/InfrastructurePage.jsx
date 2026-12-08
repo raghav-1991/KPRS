@@ -1,5 +1,6 @@
 import GlassPage from '@/components/layout/GlassPage';
 import { CtaBand, PageHero, SectionHead } from '@/components/page';
+import { HighlightRow, LightboxGallery } from '@/components/page/more';
 import { BorderBeam, Marquee, SpotlightCard } from '@/components/effects';
 import { infrastructurePage as inf, moreBanners } from '@/data/morePages';
 
@@ -35,7 +36,7 @@ export default function InfrastructurePage() {
           <div className="row g-5 align-items-center">
             <div className="col-12 col-lg-6" data-cue="slideInLeft">
               <div className="k-media-frame">
-                <img src={inf.image} alt="KPRS factory, Bengaluru" />
+                <img src={inf.image} alt={inf.imageAlt} width="1200" height="780" style={{ aspectRatio: inf.imageRatio }} />
                 <BorderBeam />
               </div>
             </div>
@@ -46,16 +47,7 @@ export default function InfrastructurePage() {
                   {p}
                 </p>
               ))}
-              <div className="k-highlight-row" data-cues="slideInUp">
-                {inf.highlights.map((h) => (
-                  <div className="k-highlight" key={h.label}>
-                    <strong>
-                      {h.value} <small>{h.unit}</small>
-                    </strong>
-                    <span>{h.label}</span>
-                  </div>
-                ))}
-              </div>
+              <HighlightRow items={inf.highlights} />
             </div>
           </div>
         </div>
@@ -83,6 +75,14 @@ export default function InfrastructurePage() {
               ))}
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Facility photos */}
+      <section className="section-lg pb-0">
+        <div className="container">
+          <SectionHead eyebrow="Gallery" title="Inside Our Facility" highlight={['Facility']} center />
+          <LightboxGallery items={inf.gallery} ratio="16 / 9" className="is-facility" />
         </div>
       </section>
 

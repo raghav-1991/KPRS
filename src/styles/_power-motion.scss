@@ -1,0 +1,477 @@
+// -------------------------------------------------------------
+// Power Transformer page motion sections (components/ui/PowerTransformerMotion.jsx):
+// 3D transformer hero, client ticker, production timeline + scroll-linked sentence.
+// -------------------------------------------------------------
+
+$pt-ease: cubic-bezier(0.16, 1, 0.3, 1);
+$pt-navy: #0a1a33;
+
+// ================================================================ hero
+.k-pth {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(640px, 92svh, 900px);
+  overflow: hidden;
+  display: flex;
+  &.is-grab { cursor: grab; }
+  @include breakpoint-less(md) { min-height: 0; }
+}
+.k-pth-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.k-pth-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 24px;
+  align-items: stretch;
+  padding-top: 70px;
+  padding-bottom: 60px;
+  @include breakpoint-less(md) {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding-top: 56px;
+    padding-bottom: 24px;
+  }
+}
+.k-pth-copy {
+  align-self: center;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.85), 0 1px 14px rgba(255, 255, 255, 0.95);
+  .k-text-gradient, .k-eyebrow, .k-crumbs { text-shadow: none; }
+}
+.theme-light .k-pth-title {
+  display: flex;
+  flex-direction: column;
+  margin-top: 18px;
+  font-size: clamp(2.8rem, 6.4vw, 5.6rem);
+  line-height: 0.98;
+}
+.k-pth-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em; // room for descenders inside the mask
+  margin-bottom: -0.08em;
+}
+.k-pth-line { display: inline-block; will-change: transform; }
+
+.k-pth-stage {
+  position: relative;
+  min-height: 520px;
+  @include breakpoint-less(md) {
+    min-height: 0;
+    height: min(108vw, 560px);
+  }
+}
+.k-pth-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  margin: 0;
+  padding: 7px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 40px;
+  background: rgba(255, 255, 255, 0.7);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: rgba($dark, 0.7);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: k-pth-in 0.8s 2.6s both;
+  i { color: $logo-orange; }
+  @media (hover: none) { display: none; }
+}
+.k-pth-fallback {
+  position: absolute;
+  inset: 6% 0;
+  width: 100%;
+  height: 88%;
+  object-fit: cover;
+  border-radius: 28px;
+  box-shadow: 0 30px 70px -30px rgba(10, 26, 51, 0.45);
+}
+
+// part labels (positioned by the 3D scene every frame)
+.k-pth-parts {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  @include breakpoint-less(md) { display: none; }
+}
+.k-pth-part {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+  &::before { // anchor dot
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: -5px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: $logo-orange;
+    box-shadow: 0 0 0 4px rgba($logo-orange, 0.22);
+  }
+  &.is-left::after { left: -4px; transform: rotate(-148deg); }
+  &.is-left .k-pth-part-tag { left: auto; right: 26px; }
+  &::after { // leader
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: -1px;
+    width: 26px;
+    height: 1.5px;
+    background: rgba($dark, 0.45);
+    transform-origin: 0 50%;
+    transform: rotate(-32deg);
+  }
+}
+.k-pth-part-tag {
+  position: absolute;
+  left: 26px;
+  bottom: 8px;
+  padding: 5px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 40px;
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px -8px rgba(10, 26, 51, 0.35);
+  color: $dark;
+  font-family: $font-family-secondary;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.k-pth-part::before, .k-pth-part::after, .k-pth-part-tag {
+  opacity: 0;
+  transition: opacity 0.6s $pt-ease;
+  transition-delay: calc(var(--i) * 90ms);
+}
+.k-pth-parts.is-on {
+  .k-pth-part::before, .k-pth-part::after, .k-pth-part-tag { opacity: 1; }
+}
+
+// loader: covers the hero only, then wipes up
+.k-pth-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(60% 70% at 70% 40%, rgba($logo-blue, 0.55) 0%, rgba($logo-blue, 0) 70%),
+    linear-gradient(160deg, $logo-blue-dark 0%, $pt-navy 100%);
+  clip-path: inset(0 0 0 0);
+  p {
+    margin: 0;
+    overflow: hidden;
+    padding-bottom: 0.1em;
+  }
+  span {
+    display: inline-block;
+    color: #fff;
+    font-family: $font-family-secondary;
+    font-size: clamp(1.7rem, 4vw, 3.2rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    text-align: center;
+  }
+  em { font-style: normal; color: #ff6a3d; }
+}
+
+@keyframes k-pth-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+// ================================================================ client ticker
+.k-pt-ticker {
+  padding: 18px 0 56px;
+}
+.k-pt-ticker-cap {
+  margin: 0 0 22px;
+  text-align: center;
+  font-size: inherit;
+}
+.k-pt-ticker-marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  &.is-still {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+.k-pt-ticker-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+.k-pt-ticker-list {
+  display: flex;
+  gap: 16px;
+  padding: 6px 8px 6px 16px;
+}
+.k-pt-ticker-item {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 168px;
+  height: 80px;
+  padding: 12px 18px;
+  border: 1px solid rgba($logo-blue, 0.08);
+  border-radius: 18px;
+  background: #fff; // solid, so the logos' own white backgrounds disappear under multiply
+  box-shadow: 0 10px 26px -18px rgba(10, 26, 51, 0.4);
+  img {
+    max-width: 100%;
+    max-height: 54px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    user-select: none;
+  }
+  @include breakpoint-less(sm) {
+    width: 124px;
+    height: 64px;
+    img { max-height: 40px; }
+  }
+}
+
+// ================================================================ production timeline
+.k-pt-timeline {
+  --tile: clamp(58px, 8.6vw, 104px);
+  --lane: calc(var(--tile) + 22px);
+  --ruler: 46px;
+  --gap: 10px;
+  @include breakpoint-less(sm) {
+    --tile: clamp(40px, 11vw, 52px);
+    --lane: calc(var(--tile) + 14px);
+    --ruler: 30px;
+    --gap: 8px;
+  }
+}
+.k-pt-tl {
+  position: relative;
+  z-index: 2; // flying clips pass over the sentence below
+  max-width: 1100px;
+  margin: 44px auto 0;
+  padding: 16px 24px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.58);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 30px 70px -40px rgba(10, 26, 51, 0.45);
+  @include breakpoint-less(sm) {
+    padding: 12px 12px 16px;
+    border-radius: 20px;
+  }
+}
+.k-pt-tl-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.k-pt-tl-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: $logo-blue;
+  color: #fff;
+  font-size: 18px;
+  box-shadow: 0 8px 20px -8px rgba($logo-blue, 0.7);
+  transition: transform 0.3s $pt-ease, background 0.3s;
+  &:hover { background: $logo-blue-dark; transform: scale(1.06); }
+  &:focus-visible { outline: 3px solid rgba($logo-orange, 0.6); outline-offset: 3px; }
+}
+.k-pt-tl-title {
+  color: rgba($dark, 0.6);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.k-pt-tl-grid {
+  position: relative;
+  margin: 40px 8px 0 78px;
+  padding-top: var(--ruler);
+  @include breakpoint-less(sm) { margin: 30px 4px 0; }
+}
+.k-pt-tl-ruler {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--ruler);
+  border-bottom: 1px solid rgba($dark, 0.1);
+  span {
+    position: absolute;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translateX(-50%);
+    line-height: 1.15;
+    &::after {
+      content: '';
+      width: 1px;
+      height: 8px;
+      margin-top: 4px;
+      background: rgba($dark, 0.25);
+    }
+  }
+  b { color: $logo-blue; font-size: 11px; font-weight: 700; }
+  em { color: rgba($dark, 0.6); font-size: 11.5px; font-style: normal; font-weight: 500; }
+  @include breakpoint-less(sm) {
+    em { display: none; }
+    span::after { height: 5px; margin-top: 3px; }
+  }
+}
+.k-pt-tl-lane {
+  position: relative;
+  height: var(--lane);
+  margin-top: var(--gap);
+  border-radius: 16px;
+  background: rgba($logo-blue, 0.045);
+}
+.k-pt-tl-lane-label {
+  position: absolute;
+  top: 50%;
+  left: -74px;
+  color: rgba($dark, 0.55);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transform: translateY(-50%);
+  @include breakpoint-less(sm) { display: none; }
+}
+.k-pt-clip {
+  position: absolute;
+  top: calc(var(--ruler) + var(--gap));
+  height: var(--lane);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 11px;
+  border: 1px solid rgba($logo-blue, 0.14);
+  border-radius: 16px;
+  background: linear-gradient(90deg, rgba($logo-blue, 0.12), rgba($logo-blue, 0.05));
+  &.is-lane-1 {
+    top: calc(var(--ruler) + var(--gap) * 2 + var(--lane));
+    border-color: rgba($logo-orange, 0.2);
+    background: linear-gradient(90deg, rgba($logo-orange, 0.12), rgba($logo-orange, 0.04));
+  }
+  @include breakpoint-less(sm) { padding: 0 6px; border-radius: 12px; }
+}
+.k-pt-clip-label {
+  order: 2;
+  min-width: 0;
+  overflow: hidden;
+  color: rgba($dark, 0.72);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  @include breakpoint-less(md) { display: none; }
+}
+.k-pt-clip-slot {
+  position: relative;
+  flex: none;
+  width: var(--tile);
+  height: var(--tile);
+}
+.k-pt-clip-block {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 28%;
+    corner-shape: squircle;
+    background: rgba($logo-blue, 0.12);
+    box-shadow: 0 10px 24px -12px rgba(10, 26, 51, 0.55);
+    transition: box-shadow 0.4s $pt-ease;
+  }
+  .k-pt-timeline:not(.is-landed) &.is-live canvas {
+    box-shadow: 0 0 0 3px #fff, 0 0 0 5px $logo-orange, 0 14px 30px -12px rgba($logo-orange, 0.6);
+  }
+}
+.k-pt-tl-head {
+  position: absolute;
+  top: -8px;
+  bottom: -6px;
+  left: 0;
+  z-index: 3;
+  width: 2px;
+  margin-left: -1px;
+  background: $logo-orange;
+  pointer-events: none;
+}
+.k-pt-tl-pill {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: $logo-orange;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  box-shadow: 0 6px 14px -6px rgba($logo-orange, 0.8);
+  @include breakpoint-less(sm) { top: -20px; padding: 2px 8px; font-size: 10px; }
+}
+
+// sentence the clips fly into
+.theme-light .k-pt-sentence {
+  max-width: 1020px;
+  margin: 96px auto 24px;
+  color: rgba($dark, 0.28);
+  font-family: $font-family-secondary;
+  font-size: clamp(1.7rem, 3.9vw, 3.3rem);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.03em;
+  text-align: center;
+  transition: color 0.9s $pt-ease 0.35s;
+  &.is-landed { color: $dark; }
+  @include breakpoint-less(sm) { margin-top: 64px; }
+}
+.k-pt-slot {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  margin: 0 0.03em;
+  vertical-align: -0.24em;
+  border: 2px dashed rgba($logo-blue, 0.28);
+  border-radius: 28%;
+  corner-shape: squircle;
+  transition: border-color 0.5s;
+  .is-landed & { border-color: transparent; }
+}
+
+// ================================================================ reduced motion
+@media (prefers-reduced-motion: reduce) {
+  .k-pth-hint { animation: none; }
+  .k-pth-part::before, .k-pth-part::after, .k-pth-part-tag, .k-pt-clip-block canvas { transition: none; }
+  .theme-light .k-pt-sentence { transition: none; }
+}

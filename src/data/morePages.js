@@ -11,8 +11,7 @@ import heroBuilding from '@/assets/images/kprs/hero-building-2400.webp';
 import heroBuildingSm from '@/assets/images/kprs/hero-building-1280.webp';
 import heroTransformer from '@/assets/images/kprs/hero-transformer-2400.webp';
 import heroTransformerSm from '@/assets/images/kprs/hero-transformer-1280.webp';
-import welcomeFactory from '@/assets/images/kprs/welcome-factory.webp';
-import welcomeFactorySm from '@/assets/images/kprs/welcome-factory-800.webp';
+import welcomeHall from '@/assets/images/kprs/welcome-hall.webp'; // same photo as the home page Welcome section (1200×780)
 import pageServices from '@/assets/images/kprs/page-services.webp';
 import pageServicesSm from '@/assets/images/kprs/page-services-1000.webp';
 import pageProcess from '@/assets/images/kprs/page-process.webp';
@@ -37,46 +36,151 @@ export const kp = (path) => `/images/${encodeURI(path.replace(/\.(jpe?g|png)$/i,
 
 export const moreBanners = {
   about: { lg: heroBuilding, sm: heroBuildingSm },
-  infrastructure: { lg: welcomeFactory, sm: welcomeFactorySm },
+  infrastructure: { lg: heroBuilding, sm: heroBuildingSm }, // same banner as About us
   certificate: { lg: pageProcess, sm: pageProcessSm },
   furnace: { lg: pageProcess, sm: pageProcessSm },
   dry: { lg: pageServices, sm: pageServicesSm },
   distribution: { lg: heroTransformer, sm: heroTransformerSm },
-  guidelines: { lg: welcomeFactory, sm: welcomeFactorySm },
+  guidelines: { lg: heroBuilding, sm: heroBuildingSm },
   clients: { lg: pageServices, sm: pageServicesSm },
   gallery: { lg: heroTransformer, sm: heroTransformerSm },
-  events: { lg: welcomeFactory, sm: welcomeFactorySm },
+  events: { lg: heroBuilding, sm: heroBuildingSm },
   careers: { lg: heroBuilding, sm: heroBuildingSm },
 };
 
-// ------------------------------------------------------------------ About us (about.php)
+// ------------------------------------------------------------------ About us
+// Text from the KPRS company profile (KPRS INTRO - 2.pdf); the quality policy is from kprs.in/about.php
 export const aboutPage = {
   image: aboutImg,
-  sideImage: welcomeFactory,
+  sideImage: welcomeHall,
+  sideImageRatio: '1200 / 780',
+  sideImageAlt: 'Overhead view of the KPRS transformer production hall with its gantry crane, Bengaluru',
+  heroText:
+    'Engineering reliable power solutions and building trust since 1992 – Distribution & Power Transformers from 63 kVA to 50 MVA and up to 220 kV class.',
+  title: 'About Kiran Power Rectification Services Pvt. Limited',
   intro: [
-    'Kiran Power Rectification Services Pvt. Ltd. (KPRS) is a Bengaluru-based transformer manufacturing and services company. We are BIS licensed, ISO certified and registered with MSME and SSI.',
-    'KPRS designs and manufactures power transformers, distribution transformers and star rated energy efficient transformers, and builds custom designs to customer specifications. The company has been growing at around 20% a year and supplies transformers under the KPRS brand across southern India.',
-    'KPRS was started to serve the power sector and later expanded into transformer manufacturing under the leadership of our promoter and director, Sri R. Rama Rao.',
+    'Established in 1992, Kiran Power Rectification Services Pvt. Limited is an experienced transformer manufacturing company dedicated to delivering reliable and customised electrical power solutions.',
+    'Under the guidance and leadership of our directors, Sri R. Rama Rao and Sri R. Sujatha, the company has developed its presence in the transformer manufacturing industry through its commitment to quality, customer satisfaction and continuous improvement.',
+    'We specialise in the manufacturing of Distribution and Power Transformers, with manufacturing capabilities ranging from 63 kVA to 50 MVA and up to 220 kV class. Understanding that every industrial and infrastructure project has unique electrical requirements, we focus on providing customised transformer solutions designed around specific customer and application needs.',
   ],
+  belief:
+    "We believe that a transformer is more than an electrical product – it is an essential part of our customer's operations, productivity and growth.",
   badges: ['BIS Licensed', 'ISO 9001 Certified', 'MSME & SSI Registered', 'Star Rated Transformers'],
+  // Manufacturing capabilities
   stats: [
     { value: 1992, start: 1950, label: 'Established' },
-    { value: 20, suffix: '%', label: 'Yearly Growth' },
-    { value: 98, suffix: '%', label: 'Happy Clients' },
-    { value: 100, suffix: '%', label: 'Quality Services' },
+    { value: 63, suffix: ' kVA', label: 'Starting Capacity' },
+    { value: 50, suffix: ' MVA', label: 'Maximum Capacity' },
+    { prefix: 'Up to', value: 220, suffix: ' kV', label: 'Voltage Class' },
   ],
-  director: {
-    name: 'Sri R. Rama Rao',
-    role: 'Promoter & Director',
-    message: [
-      'Our growth plan is built on people, plant and partners. We are strengthening our design team, upgrading our manufacturing plant and testing facilities, and developing our vendor base so that every transformer we deliver meets the same high standard.',
-      'With these investments we are expanding into new markets for power transformers while continuing to give our customers dependable products and service.',
+  capabilities: {
+    text: [
+      'We cater to diverse electrical power requirements by offering transformer manufacturing solutions across a broad capacity and voltage range.',
+      'Our focus is on delivering products that meet the specific electrical, technical and operational requirements of each project.',
+    ],
+    range: [
+      { label: 'Distribution Transformers', icon: 'bi-diagram-3', to: '/distribution-transformer' },
+      { label: 'Power Transformers', icon: 'bi-lightning-charge', to: '/power-transformer' },
+      { label: 'Furnace Transformers', icon: 'bi-fire', to: '/furnace-duty-transformer' },
+      { label: 'Solar Transformers', icon: 'bi-sun' },
+      { label: 'Dry Type Transformers', icon: 'bi-shield-check', to: '/dry-type-transformer' },
+      { label: 'Special Type Transformers', icon: 'bi-gear-wide-connected' },
     ],
   },
-  vision: 'To give our customers value for money – transformers that are reliable, efficient and built to last.',
-  mission: 'To help ensure an uninterrupted power supply to end users through quality products and responsive service.',
+  directors: ['Sri R. Rama Rao', 'Sri R. Sujatha'],
+  leadership: {
+    title: 'Leadership That Builds Trust and Drives Progress',
+    text: [
+      'Since its establishment in 1992, Kiran Power Rectification Services Pvt. Limited has progressed with the guidance, vision and support of its directors, Sri R. Rama Rao and Sri R. Sujatha.',
+      "Their leadership and commitment have been instrumental in building the company's foundation and guiding its journey in the transformer manufacturing industry.",
+      'We continue to move forward with a focus on quality, customer relationships and dependable engineering solutions.',
+    ],
+  },
+  vision:
+    'To establish Kiran Power Rectification Services Pvt. Limited as a trusted and respected name in the transformer manufacturing industry, recognised for quality, engineering capabilities and customer satisfaction in India and international markets.',
+  mission:
+    'To manufacture dependable and customised transformer solutions by focusing on quality, technical excellence, continuous improvement, timely delivery and responsive customer support.',
+  values: [
+    { icon: 'bi-award', title: 'Quality and reliability' },
+    { icon: 'bi-emoji-smile', title: 'Customer satisfaction' },
+    { icon: 'bi-shield-check', title: 'Integrity and transparency' },
+    { icon: 'bi-cpu', title: 'Technical excellence' },
+    { icon: 'bi-truck', title: 'Commitment to delivery' },
+    { icon: 'bi-people', title: 'Long-term relationships' },
+  ],
+  whyIntro:
+    'We believe that quality, reliability and customer support are the foundations of a successful manufacturing partnership. Here is what makes Kiran Power Rectification Services Pvt. Limited a dependable choice:',
+  why: [
+    {
+      icon: 'bi-hourglass-split',
+      title: 'Experience Since 1992',
+      text: 'More than three decades of experience in the transformer manufacturing industry, backed by strong leadership and customer relationships.',
+    },
+    {
+      icon: 'bi-patch-check',
+      title: 'Quality Commitment',
+      text: 'A strong focus on quality throughout manufacturing, inspection and delivery, supported by our quality management credentials.',
+    },
+    {
+      icon: 'bi-rulers',
+      title: 'Custom-Built Solutions',
+      text: 'Transformers designed and manufactured to suit individual customer specifications, technical requirements and project applications.',
+    },
+    {
+      icon: 'bi-bar-chart-steps',
+      title: 'Wide Manufacturing Capability',
+      text: 'Distribution and Power Transformers from 63 kVA to 50 MVA and up to 220 kV class.',
+    },
+    {
+      icon: 'bi-calendar-check',
+      title: 'Timely Delivery',
+      text: 'We understand the importance of project schedules and work towards delivering products within agreed timelines.',
+    },
+    {
+      icon: 'bi-tools',
+      title: 'Servicing and Technical Support',
+      text: 'Our commitment does not end with product delivery. We provide servicing and technical support to help customers address their transformer-related requirements.',
+    },
+  ],
+  quality: {
+    text: [
+      'At Kiran Power Rectification Services Pvt. Limited, quality is an integral part of our manufacturing philosophy.',
+      'We understand that transformer performance and reliability are critical to industrial operations and electrical infrastructure. Therefore, we place importance on quality-focused manufacturing practices, inspection and testing.',
+      'Our objective is to maintain quality and consistency while meeting the applicable technical specifications and requirements of our customers.',
+    ],
+    credentials: [
+      { code: 'ISO 9001', text: 'Quality Management System' },
+      { code: 'BIS', text: 'Bureau of Indian Standards credentials' },
+      { code: 'IEC', text: 'International Electrotechnical Commission standards' },
+    ],
+  },
+  industries: {
+    text: 'We work towards meeting the transformer requirements of customers across various sectors and project categories.',
+    sectors: [
+      { icon: 'bi-buildings', title: 'Industrial Manufacturing', text: 'Power requirements for industrial facilities.' },
+      { icon: 'bi-cone-striped', title: 'EPC Companies', text: 'Transformer solutions for engineering and infrastructure projects.' },
+      { icon: 'bi-plug', title: 'Electrical Contractors', text: 'Products for electrical installation and project requirements.' },
+      { icon: 'bi-lightning', title: 'Power Infrastructure', text: 'Transformer requirements for power distribution infrastructure.' },
+    ],
+    customers: [
+      'Industrial organisations',
+      'Electrical contractors',
+      'EPC contractors and companies',
+      'Infrastructure developers',
+      'Project consultants and electrical engineering firms',
+    ],
+    reach: 'We serve customers across India and international markets.',
+  },
+  cta: {
+    title: 'Need a Reliable Transformer Manufacturing Partner?',
+    text: 'With manufacturing capabilities from 63 kVA to 50 MVA and up to 220 kV class, we welcome enquiries from industries, EPC companies, contractors and international customers.',
+  },
   qualityPolicy: [
-    { icon: 'bi-clipboard-check', title: 'Customer requirements', text: 'Understand and meet the stated and implied requirements of every customer.' },
+    {
+      icon: 'bi-clipboard-check',
+      title: 'Customer requirements',
+      text: 'Understand and meet the stated and implied requirements of every customer.',
+    },
     { icon: 'bi-emoji-smile', title: 'Customer satisfaction', text: 'Make customer satisfaction the measure of everything we do.' },
     { icon: 'bi-sliders', title: 'Process control', text: 'Control each manufacturing process with stage inspections and records.' },
     { icon: 'bi-truck', title: 'On-time delivery', text: 'Deliver products and services to the agreed schedule.' },
@@ -85,37 +189,34 @@ export const aboutPage = {
     { icon: 'bi-globe2', title: 'Standards compliance', text: 'Comply with the relevant national and international standards.' },
     { icon: 'bi-patch-check', title: 'ISO requirements', text: 'Maintain an effective quality management system in line with ISO.' },
   ],
-  principles: [
-    { icon: 'bi-award', title: 'Quality as a habit', text: 'Quality is built in at every stage – not inspected in at the end.' },
-    { icon: 'bi-mortarboard', title: 'Trained people', text: 'Regular training keeps our team skilled and multi-disciplined.' },
-    { icon: 'bi-person-check', title: 'Vendors as partners', text: 'Long-term relationships with suppliers who share our standards.' },
-    { icon: 'bi-heart', title: 'Customer first', text: 'A strong focus on customer satisfaction before and after delivery.' },
-  ],
 };
 
 // ------------------------------------------------------------------ Infrastructure (infrastructure.php)
 export const infrastructurePage = {
-  image: welcomeFactory,
+  // same photo as the About us "Who we are" section (shown whole, 1200×780)
+  image: welcomeHall,
+  imageRatio: '1200 / 780',
+  imageAlt: 'Overhead view of the KPRS transformer production hall with its gantry crane, Bengaluru',
   intro: [
-    'Our manufacturing unit is located in the Bommasandra Industrial Area, Bengaluru, and we are in the process of augmenting our capacity to manufacture power transformers of 132 kV class.',
+    'Our manufacturing unit is located in the Bommasandra Industrial Area, Bengaluru, and we are in the process of augmenting our capacity to manufacture power transformers up to 220 kV class.',
   ],
   highlights: [
     { value: '14,000', unit: 'sq ft', label: 'Total Area' },
     { value: '40,000+', unit: 'sq ft', label: 'Covered Area' },
-    { value: '132', unit: 'kV', label: 'Capacity Expansion' },
+    { prefix: 'Up to', value: '220', unit: 'kV', label: 'Capacity Expansion' },
   ],
   features: [
     {
       icon: 'bi-pencil-square',
       title: 'Design & engineering',
       text: 'An in-house design team for HV transformers, using our own software for transformer design.',
-      image: processWinding,
+      image: kp('infrastructure/office-design.webp'),
     },
     {
       icon: 'bi-diagram-3',
       title: 'Resource planning',
       text: 'Software-based planning for enquiries, orders, purchasing, inventory and sales reporting.',
-      image: processDrying,
+      image: kp('infrastructure/office-planning.webp'),
     },
     {
       icon: 'bi-gear-wide-connected',
@@ -130,6 +231,17 @@ export const infrastructurePage = {
       image: processTesting,
     },
   ],
+  // Facility photos (lightbox gallery)
+  gallery: [
+    ['shop-floor-1', 'Production hall – overhead view'],
+    ['shop-floor-crane', 'Production hall with E.O.T crane'],
+    ['shop-floor-2', 'Core and coil assembly area'],
+    ['shop-floor-3', 'Shop floor'],
+    ['shop-floor-4', 'Winding and assembly bays'],
+    ['shop-floor-5', 'Production hall'],
+    ['office-design', 'Design & engineering office'],
+    ['office-planning', 'Planning & administration office'],
+  ].map(([file, title]) => ({ src: kp(`infrastructure/${file}.webp`), full: kp(`infrastructure/${file}.webp`), title })),
   machinery: [
     'E.O.T Cranes',
     'HV Winding Machines',
@@ -172,29 +284,15 @@ const cert = (path, title, group, date) => ({ src: kp(path), full: kp(path), tit
 export const certificatePage = {
   intro:
     'KPRS manufactures ISI licensed, BIS approved and star rated transformers. Our quality system is ISO 9001 certified, and our transformers are approved by the state electricity supply companies.',
-  groups: ['BIS', 'BESCOM', 'MESCOM', 'CHESCOM', 'ISO', 'Star Rating', 'Other'],
+  groups: ['ISO', 'KSPCB', 'NSIC', 'Udyam'],
   items: [
-    cert('certificate/BIS LICENCE - 1small.jpg', 'ISI Licence', 'BIS'),
-    cert('certificate/BIS Licencesmall.jpg', 'BIS Approved Certificate', 'BIS'),
-    cert('certificate/endorsement-11.jpg', 'Bureau of Indian Standards', 'BIS'),
-    cert('certificate/endorsement-9.jpg', 'Bureau of Indian Standards', 'BIS'),
-    cert('certificate/endorsement-8.jpg', 'Bureau of Indian Standards', 'BIS'),
-    cert('certi/1a.jpg', 'Bureau of Indian Standards', 'BIS'),
-    cert('certi/2a.jpg', 'Bureau of Indian Standards', 'BIS'),
-    cert('certificate/5.jpg', 'Bureau of Indian Standards', 'BIS'),
-    cert('certificate/bescom2023.jpg', 'BESCOM Approval', 'BESCOM', '22.09.2023'),
-    cert('certi/4.jpg', 'BESCOM Approval', 'BESCOM', '13.03.2018'),
-    cert('certi/3.jpg', 'BESCOM Approval', 'BESCOM', '09.06.2017'),
-    cert('certificate/13.jpg', 'MESCOM Approval Letter', 'MESCOM'),
-    cert('certificate/14.jpg', 'MESCOM Approval Letter', 'MESCOM'),
-    cert('certificate/11.jpg', 'CHESCOM Approval', 'CHESCOM'),
-    cert('certificate/iso.jpg', 'ISO Certificate – 9001:2015', 'ISO'),
-    cert('certificate/10.jpg', 'Star Rating Certificate', 'Star Rating'),
-    cert('certificate/6.jpg', 'Approval Document', 'Other'),
-    cert('certificate/7.jpg', 'Approval Document', 'Other'),
-    cert('certificate/9.jpg', 'Approval Document', 'Other'),
-    cert('certificate/1small.jpg', 'Approval Document', 'Other'),
-    cert('certificate/2small.jpg', 'Approval Document', 'Other'),
+    cert('certificate/iso-2026-2029.webp', 'ISO 9001:2015 Certificate', 'ISO', 'Valid till 04.10.2029'),
+    cert('certificate/kspcb-consent.webp', 'KSPCB Consent for Operation', 'KSPCB', 'Valid till 31.12.2040'),
+    cert('certificate/nsic-1.webp', 'NSIC – Government Purchase Enlistment', 'NSIC', 'Valid till 23.09.2028'),
+    cert('certificate/udyam-2026-27.webp', 'Udyam Registration Certificate', 'Udyam', 'MSME · 2026-27'),
+    // NSIC store details (annexure pages)
+    cert('certificate/nsic-2.webp', 'NSIC – Store Details Certificate', 'NSIC', 'Valid till 23.09.2028'),
+    cert('certificate/nsic-3.webp', 'NSIC – Store Details Certificate', 'NSIC', 'Valid till 23.09.2028'),
   ],
   pdf: 'https://kprs.in/images/KPRS%20Transformers%20approved%20by%20BIS%20%26%20BEE.pdf',
 };
@@ -207,7 +305,8 @@ export const productPages = {
     title: 'Furnace Duty Transformer',
     highlight: ['Transformer'],
     eyebrow: 'Products',
-    heroText: 'Built to deliver the very high currents that furnaces need to melt metal – and to survive the short circuits that come with it.',
+    heroText:
+      'Built to deliver the very high currents that furnaces need to melt metal – and to survive the short circuits that come with it.',
     image: productFurnace,
     intro: [
       'Furnace duty transformers supply high current to melt metal in the crucible of a furnace. During charging and discharging the transformer sees frequent short circuits, so it has to be designed for far tougher duty than a normal transformer.',
@@ -278,19 +377,20 @@ export const productPages = {
     title: 'Distribution Transformer',
     highlight: ['Transformer'],
     eyebrow: 'Products',
-    heroText: 'Oil-filled distribution transformers from 25 kVA to 2500 kVA that deliver power to industries and consumers.',
+    heroText:
+      'Oil-filled distribution transformers from 63 kVA to 2500 kVA, supporting efficient power distribution across industrial, commercial and infrastructure applications.',
     image: productDistribution,
     intro: [
-      'Distribution transformers deliver power to industries and consumers. KPRS distribution transformers are of oil-filled construction with aluminium or copper windings, in ratings from 25 kVA to 2500 kVA.',
+      'Designed to support efficient electrical power distribution across industrial, commercial and infrastructure applications. KPRS distribution transformers are of oil-filled construction with aluminium or copper windings, in ratings starting from 63 kVA – application-oriented and customised to customer requirements.',
       'We manufacture energy efficient, BEE star rated transformers to the levels set by IS 1180, with off-load or on-load tap changing to suit each customer.',
     ],
     highlights: [
-      { value: '25 – 2500', unit: 'kVA', label: 'Product Range' },
+      { value: '63 – 2500', unit: 'kVA', label: 'Product Range' },
       { value: '33', unit: 'kV', label: 'Voltage Class' },
       { value: '17', unit: 'Position', label: 'On-Load Type' },
     ],
     specs: [
-      { label: 'Product Range', value: '25 kVA to 2500 kVA' },
+      { label: 'Product Range', value: '63 kVA to 2500 kVA – customisable' },
       { label: 'Voltage Class', value: 'Primary: 11, 22, 33 kV · Secondary: 433 V – or any voltage class to suit' },
       { label: 'Cooling', value: 'Oil cooled / Air cooled' },
       { label: 'Type', value: 'Off-load: 5, 7, 9 position · On-load: 9, 11, 17 position – as per customer requirement' },
@@ -364,6 +464,28 @@ export const galleryPage = {
     { name: 'Ugar Sugar Works Ltd', rating: '2.5 MVA, 11/0.433 kV' },
   ],
   items: [
+    // New site and factory photos
+    {
+      src: kp('gallery/kprs-site-1.webp'),
+      full: kp('gallery/kprs-site-1.webp'),
+      title: 'KPRS Power Transformer',
+      sub: 'Site installation',
+      group: 'Projects',
+    },
+    {
+      src: kp('gallery/kprs-site-2.webp'),
+      full: kp('gallery/kprs-site-2.webp'),
+      title: 'KPRS Power Transformers',
+      sub: 'Site installation',
+      group: 'Projects',
+    },
+    {
+      src: kp('gallery/kprs-site-3.webp'),
+      full: kp('gallery/kprs-site-3.webp'),
+      title: 'KPRS Power Transformer',
+      sub: 'Substation installation',
+      group: 'Projects',
+    },
     gp('super-chepe1.jpg', 'Super Chepe, Nepal', '12.75 MVA, 33 kV', 'Projects'),
     gp('super-chepe2.jpg', 'Super Chepe, Nepal', '12.75 MVA, 33 kV', 'Projects'),
     gp('som-power1.jpg', 'SomPower Bocado, Somaliland', '6.3 MVA, 33 kV', 'Projects'),
@@ -371,6 +493,20 @@ export const galleryPage = {
     gp('ugar-sugar1.jpg', 'Ugar Sugar Works Ltd', '2.5 MVA, 11/0.433 kV', 'Projects'),
     gp('ugar-sugar2.jpg', 'Ugar Sugar Works Ltd', '2.5 MVA, 11/0.433 kV', 'Projects'),
     gp('ugar-sugar3.jpg', 'Ugar Sugar Works Ltd', '2.5 MVA, 11/0.433 kV', 'Projects'),
+    {
+      src: kp('gallery/kprs-power-factory-1.webp'),
+      full: kp('gallery/kprs-power-factory-1.webp'),
+      title: 'Power Transformer',
+      sub: 'Ready at the KPRS factory',
+      group: 'Products',
+    },
+    {
+      src: kp('gallery/kprs-power-factory-2.webp'),
+      full: kp('gallery/kprs-power-factory-2.webp'),
+      title: 'Power Transformer',
+      sub: 'Ready at the KPRS factory',
+      group: 'Products',
+    },
     { src: gallery25mva, full: gallery25mva, title: '25 MVA Power Transformer', group: 'Products' },
     gn('Power-Tansfoemr2.jpg', 'Power-Tansfoemr2.jpg', 'Power Transformer', 'Products'),
     gn('powertransformer1.jpg', 'powertransformer1.jpg', 'Power Transformer', 'Products'),
@@ -409,16 +545,42 @@ export const homeGallery = [
   hg('IMG_9148_opt.jpg', 'IMG_9148.jpg', 'KPRS Transformer'),
 ];
 
+// Gallery page "glimpse" wheel – 12 real KPRS photos (sites, products, shop floor), shown as squares.
+// full = the larger copy opened in the lightbox (same files as the gallery grid's popups)
+const gw = (file, alt, full = file) => ({ src: kp(`gallery/${file}`), full: kp(`gallery/${full}`), alt, title: alt });
+export const galleryWheel = [
+  gw('kprs-site-1.webp', 'KPRS power transformer installed on site'),
+  gw('super-chepe1.jpg', 'KPRS 12.75 MVA, 33 kV transformer at Super Chepe, Nepal', 'thumb/super-chepe1.jpg'),
+  gw('Furnace Duty Transformer1 (7).jpg', 'KPRS furnace duty transformer'),
+  gw('thumb/20.jpg', 'Transformer work on the KPRS shop floor', '20.jpg'),
+  gw('som-power1.jpg', 'KPRS 6.3 MVA, 33 kV transformer at SomPower Bocado, Somaliland', 'thumb/som-power1.jpg'),
+  gw('kprs-power-factory-1.webp', 'KPRS power transformer ready at the factory'),
+  gw('Distribution Transformer1.jpg', 'KPRS distribution transformer'),
+  gw('thumb/13.jpg', 'Transformer assembly at the KPRS factory', '13.jpg'),
+  gw('ugar-sugar1.jpg', 'KPRS 2.5 MVA transformer at Ugar Sugar Works', 'thumb/ugar-sugar1.jpg'),
+  gw('IMG_9148.jpg', 'KPRS transformer'),
+  gw('kprs-site-3.webp', 'KPRS power transformer at a substation'),
+  gw('thumb/31.jpg', 'Transformer work on the KPRS shop floor', '31.jpg'),
+];
+
 // ------------------------------------------------------------------ Events (events.php)
 export const eventsPage = {
   intro: 'Exhibitions, celebrations and milestones from life at KPRS.',
   events: [
     {
+      year: '2026',
+      title: 'Industrial Visit by Students',
+      tag: 'Industrial Visit',
+      text: 'Engineering students visited the KPRS factory in Bommasandra for an industrial visit – a guided tour of the shop floor, the manufacturing and testing areas, and an interaction with our team.',
+      // all 10 photos from the Events folders; first two show large
+      images: [4, 5, 1, 2, 3, 6, 9, 7, 8, 10].map((n) => kp(`gallery/visit-2026-${n}.webp`)),
+    },
+    {
       year: '2022',
       title: 'Himalayan Hydro Expo 2022',
       tag: 'International Exhibition',
       text: 'KPRS participated in the Himalayan Hydro Expo 2022 international exhibition, showcasing our transformers for hydro power projects.',
-      images: ['expo1.jpg', 'expo2.jpg', 'expo3.jpg'].map((f) => kp(`gallery/${f}`)),
+      images: ['expo-2022-booth-1.webp', 'expo-2022-booth-2.webp', 'expo1.jpg', 'expo2.jpg', 'expo3.jpg'].map((f) => kp(`gallery/${f}`)),
     },
     {
       year: '2019',
@@ -455,7 +617,11 @@ export const careersPage = {
   openingsNote:
     'There are no advertised openings right now, but we keep every application on file. Send us your details and CV and we will contact you when a suitable role opens up.',
   reasons: [
-    { icon: 'bi-graph-up-arrow', title: 'A growing company', text: 'Around 20% growth a year and new capacity for 132 kV power transformers.' },
+    {
+      icon: 'bi-graph-up-arrow',
+      title: 'A growing company',
+      text: 'Around 20% growth a year and new capacity for power transformers up to 220 kV.',
+    },
     { icon: 'bi-mortarboard', title: 'Training & cross-skilling', text: 'Our team is trained across functions on a flexible shop floor.' },
     { icon: 'bi-people', title: 'Teamwork', text: 'Design, production, testing and service working as one team.' },
     { icon: 'bi-award', title: 'Quality culture', text: 'BIS licensed, ISO certified – quality is part of every job.' },
@@ -466,5 +632,13 @@ export const careersPage = {
     { icon: 'bi-speedometer2', title: 'Testing & Quality', image: processTesting },
     { icon: 'bi-tools', title: 'Service & Maintenance', image: processDrying },
   ],
-  positions: ['Design & Engineering', 'Production & Assembly', 'Testing & Quality', 'Service & Maintenance', 'Sales & Marketing', 'Accounts & Administration', 'Other'],
+  positions: [
+    'Design & Engineering',
+    'Production & Assembly',
+    'Testing & Quality',
+    'Service & Maintenance',
+    'Sales & Marketing',
+    'Accounts & Administration',
+    'Other',
+  ],
 };

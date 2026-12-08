@@ -1,21 +1,23 @@
 import GlassPage from '@/components/layout/GlassPage';
-import { CtaBand, PageHero, SectionHead } from '@/components/page';
+import { CtaBand, SectionHead } from '@/components/page';
+import { HighlightRow } from '@/components/page/more';
 import { BorderBeam, ShimmerButton, SpotlightCard } from '@/components/effects';
-import { banners, powerTransformer as pt } from '@/data/pages';
+import { powerTransformer as pt } from '@/data/pages';
+import { ClientTicker, ProductionTimeline, TransformerHero } from '@/components/ui/PowerTransformerMotion';
 
 export default function PowerTransformer() {
   return (
     <GlassPage>
-      <PageHero
+      <TransformerHero
         eyebrow="Products"
-        title="Power Transformer"
-        highlight={['Transformer']}
-        text="Engineered for high-capacity power applications – up to 50 MVA and 220 kV class, custom-built for your project."
-        image={banners.power}
+        title={['Power', 'Transformer']}
+        text="Engineered for high-capacity power applications – up to 50 MVA and up to 220 kV class, custom-built for your project."
+        next="#pt-overview"
       />
+      <ClientTicker />
 
       {/* Overview */}
-      <section className="section-lg">
+      <section className="section-lg" id="pt-overview">
         <div className="container">
           <div className="row g-5 align-items-center">
             <div className="col-12 col-lg-6" data-cue="slideInLeft">
@@ -31,16 +33,7 @@ export default function PowerTransformer() {
                   {p}
                 </p>
               ))}
-              <div className="k-highlight-row" data-cues="slideInUp">
-                {pt.highlights.map((h) => (
-                  <div className="k-highlight" key={h.label}>
-                    <strong>
-                      {h.value} <small>{h.unit}</small>
-                    </strong>
-                    <span>{h.label}</span>
-                  </div>
-                ))}
-              </div>
+              <HighlightRow items={pt.highlights} />
               <div className="k-page-actions">
                 <ShimmerButton href="/contact">Send Enquiry</ShimmerButton>
                 <a className="k-hs-ghost" href={pt.certificate} target="_blank" rel="noopener noreferrer">
@@ -52,6 +45,8 @@ export default function PowerTransformer() {
           </div>
         </div>
       </section>
+
+      <ProductionTimeline />
 
       {/* Specifications */}
       <section className="section-box">

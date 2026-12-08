@@ -28,8 +28,7 @@ import serviceAmc from '@/assets/images/kprs/service-amc.webp';
 import serviceMaintenancePhoto from '@/assets/images/kprs/service-maintenance-full.webp';
 import serviceRepairsPhoto from '@/assets/images/kprs/service-repairs-full.webp';
 import serviceAmcPhoto from '@/assets/images/kprs/service-amc-full.webp';
-import welcomeShopfloor from '@/assets/images/kprs/welcome-shopfloor.webp'; // 769×368, 95 KB (WebP q95)
-
+import welcomeHall from '@/assets/images/kprs/welcome-hall.webp'; // 1200×780, 186 KB (WebP q78, from a 1555×1011 photo)
 export { logo };
 
 export const company = {
@@ -73,13 +72,12 @@ export const welcome = {
   eyebrow: 'Welcome to',
   title: 'Transformer Manufacturing House',
   image: aboutImg, // demo-2
-  // Home page photo: wide view of the shop floor (769×368). Shown 15% taller than the photo
-  // (769:423 frame) – the sides are trimmed slightly to fill it. Only 769 px wide, so avoid
-  // stretching it further.
-  homeImage: welcomeShopfloor,
-  homeImageSize: [769, 368],
-  homeImageRatio: '769 / 423',
-  homeImageAlt: 'Overhead view of the KPRS transformer shop floor, Bengaluru',
+  // Home page photo: overhead view of the production hall (1200×780), shown whole at its own
+  // shape (displayed at most ~592 px wide, so 1200 px stays sharp on high-DPI screens).
+  homeImage: welcomeHall,
+  homeImageSize: [1200, 780],
+  homeImageRatio: '1200 / 780',
+  homeImageAlt: 'Overhead view of the KPRS transformer production hall with its gantry crane, Bengaluru',
   paragraphs: [
     'Established in 1992, Kiran Power Rectification Services Pvt. Limited is an experienced transformer manufacturing company. Under the guidance of our directors, Sri R. Rama Rao and Sri R. Sujatha, we have grown through our commitment to quality, customer satisfaction and continuous improvement.',
     'We specialise in Distribution and Power Transformers from 63 kVA to 50 MVA and up to 220 kV class, serving customers across India and international markets.',
@@ -94,7 +92,7 @@ export const welcome = {
   // Home page metrics (demo-2 keeps `stats` above)
   homeStats: [
     { value: 63, suffix: ' kVA', label: 'Starting Capacity' },
-    { value: 220, suffix: ' kV', label: 'Voltage Class' },
+    { prefix: 'Up to', value: 220, suffix: ' kV', label: 'Voltage Class' },
     { value: 6, suffix: '', label: 'Product Ranges' },
     { value: 36, suffix: '+', label: 'Trusted Clients' },
   ],
@@ -194,6 +192,8 @@ export const services = [
     image: serviceMaintenance,
     photo: serviceMaintenancePhoto,
     photoPosition: 'center bottom', // where the card's crop of the photo sits (CSS background-position)
+    // home page ID card (lanyard): role line, 2-line summary (front), three "pillars", service number, coverage
+    card: { role: 'Maintenance Services', summary: 'Periodic oil filtration and on-site fixes for uninterrupted power.', pillars: ['Inspect', 'Filter', 'Maintain'], code: 'KPRS-SV-01', coverage: 'On-site' },
   },
   {
     icon: 'bi-wrench-adjustable-circle',
@@ -203,7 +203,9 @@ export const services = [
     text: 'KPRS also undertakes repair of transformers of any manufacturer to assist customers of the repair concern. KPRS also undertakes modification of transformer from tap switch to OLTC and vice versa as per the requirement of customers.',
     image: serviceRepairs,
     photo: serviceRepairsPhoto,
-    photoPosition: 'center',
+    photoPosition: 'center bottom',
+    // the ID card shows the whole photo (image: centred on a blurred copy, like "contain")
+    card: { photo: serviceRepairs, photoPosition: 'center', role: 'Repairs · OLTC Conversion', summary: 'Repairs for transformers of any make, plus OLTC conversions.', pillars: ['Diagnose', 'Repair', 'Upgrade'], code: 'KPRS-SV-02', coverage: 'Any make' },
   },
   {
     icon: 'bi-calendar2-check',
@@ -214,6 +216,7 @@ export const services = [
     image: serviceAmc,
     photo: serviceAmcPhoto,
     photoPosition: 'center',
+    card: { role: 'Annual Maintenance Charge', summary: 'Time-bound annual maintenance for small and medium enterprises.', pillars: ['Plan', 'Service', 'Support'], code: 'KPRS-SV-03', coverage: 'Annual contract' },
   },
 ];
 
