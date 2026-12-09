@@ -28,6 +28,9 @@ import processDrying from '@/assets/images/kprs/process-drying.webp';
 import processFinal from '@/assets/images/kprs/process-final-assembly.webp';
 import gallery25mva from '@/assets/images/kprs/power-gallery-25mva.webp';
 
+// Building banner: framed from near the top, centred on the KPRS sign on the roof (object-position)
+const buildingBanner = { lg: heroBuilding, sm: heroBuildingSm, pos: '60% 16%' };
+
 /**
  * Optimised local copy of a kprs.in image: kp('gallery/13.jpg') -> '/images/gallery/13.webp'
  * (public/images/gallery/13.webp; spaces etc. encoded).
@@ -35,17 +38,17 @@ import gallery25mva from '@/assets/images/kprs/power-gallery-25mva.webp';
 export const kp = (path) => `/images/${encodeURI(path.replace(/\.(jpe?g|png)$/i, '.webp'))}`;
 
 export const moreBanners = {
-  about: { lg: heroBuilding, sm: heroBuildingSm },
-  infrastructure: { lg: heroBuilding, sm: heroBuildingSm }, // same banner as About us
+  about: buildingBanner,
+  infrastructure: buildingBanner, // same banner as About us
   certificate: { lg: pageProcess, sm: pageProcessSm },
   furnace: { lg: pageProcess, sm: pageProcessSm },
   dry: { lg: pageServices, sm: pageServicesSm },
   distribution: { lg: heroTransformer, sm: heroTransformerSm },
-  guidelines: { lg: heroBuilding, sm: heroBuildingSm },
+  guidelines: buildingBanner,
   clients: { lg: pageServices, sm: pageServicesSm },
   gallery: { lg: heroTransformer, sm: heroTransformerSm },
-  events: { lg: heroBuilding, sm: heroBuildingSm },
-  careers: { lg: heroBuilding, sm: heroBuildingSm },
+  events: buildingBanner,
+  careers: buildingBanner,
 };
 
 // ------------------------------------------------------------------ About us
@@ -222,7 +225,7 @@ export const infrastructurePage = {
       icon: 'bi-gear-wide-connected',
       title: 'In-house production',
       text: 'Assemblies and sub-assemblies are made in-house with stage inspections, by a cross-trained team.',
-      image: processFinal,
+      image: kp('infrastructure/shop-floor-5.webp'),
     },
     {
       icon: 'bi-grid-1x2',
@@ -290,9 +293,6 @@ export const certificatePage = {
     cert('certificate/kspcb-consent.webp', 'KSPCB Consent for Operation', 'KSPCB', 'Valid till 31.12.2040'),
     cert('certificate/nsic-1.webp', 'NSIC – Government Purchase Enlistment', 'NSIC', 'Valid till 23.09.2028'),
     cert('certificate/udyam-2026-27.webp', 'Udyam Registration Certificate', 'Udyam', 'MSME · 2026-27'),
-    // NSIC store details (annexure pages)
-    cert('certificate/nsic-2.webp', 'NSIC – Store Details Certificate', 'NSIC', 'Valid till 23.09.2028'),
-    cert('certificate/nsic-3.webp', 'NSIC – Store Details Certificate', 'NSIC', 'Valid till 23.09.2028'),
   ],
   pdf: 'https://kprs.in/images/KPRS%20Transformers%20approved%20by%20BIS%20%26%20BEE.pdf',
 };
@@ -458,11 +458,12 @@ const gp = (file, title, sub, group) => ({ src: kp(`gallery/thumb/${file}`), ful
 const gn = (thumb, full, title, group) => ({ src: kp(`gallery/${thumb}`), full: kp(`gallery/${full}`), title, group });
 export const galleryPage = {
   intro: 'A look at KPRS transformers on our shop floor and at customer sites in India and abroad.',
+  // Featured projects, each with its photos as on kprs.in/gallery.php (grid: the small copy; popup: the 1600 px copy)
   projects: [
-    { name: 'Super Chepe, Nepal', rating: '12.75 MVA, 33 kV' },
-    { name: 'SomPower Bocado, Somaliland', rating: '6.3 MVA, 33 kV' },
-    { name: 'Ugar Sugar Works Ltd', rating: '2.5 MVA, 11/0.433 kV' },
-  ],
+    { name: 'Super Chepe, Nepal', rating: '12.75 MVA, 33 kV', photos: ['super-chepe1.jpg', 'super-chepe2.jpg'] },
+    { name: 'SomPower Bocado, Somaliland', rating: '6.3 MVA, 33 kV', photos: ['som-power1.jpg', 'som-power2.jpg'] },
+    { name: 'Ugar Sugar Works Ltd', rating: '2.5 MVA, 11/0.433 kV', photos: ['ugar-sugar1.jpg', 'ugar-sugar2.jpg', 'ugar-sugar3.jpg'] },
+  ].map((p) => ({ ...p, items: p.photos.map((f) => ({ src: kp(`gallery/${f}`), full: kp(`gallery/thumb/${f}`), title: p.name, sub: p.rating })) })),
   items: [
     // New site and factory photos
     {

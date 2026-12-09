@@ -7,11 +7,6 @@ import transformerLg from '@/assets/images/kprs/hero-transformer-2400.webp';
 import transformerSm from '@/assets/images/kprs/hero-transformer-1280.webp';
 import buildingXs from '@/assets/images/kprs/hero-building-800.webp';
 import transformerXs from '@/assets/images/kprs/hero-transformer-800.webp';
-import PeepsCrowd from '@/components/ui/PeepsCrowd';
-
-// Crowd along the bottom of the slider: original illustrations of KPRS people – engineers,
-// technicians, inspectors – in hard hats, hi-vis and KPRS blue (15 × 320×432 WebP, ~13 KB each)
-const PEEPS = Object.values(import.meta.glob('@/assets/images/crowd/*.webp', { eager: true, import: 'default' }));
 
 /*
  * Hero slider – motion borrowed from the 21st.dev "Sketch City Hero":
@@ -369,8 +364,6 @@ export default function HomeHero() {
           );
         })}
 
-        {/* Crowd of illustrated people drifting along the bottom (21st.dev hero effect) */}
-        <PeepsCrowd images={PEEPS} count={10} className="k-hero-crowd" />
 
         {/* Controls */}
         <div className="k-hs-controls">

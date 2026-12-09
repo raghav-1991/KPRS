@@ -14,12 +14,15 @@ import gallery25mva from '@/assets/images/kprs/power-gallery-25mva.webp';
 import gallery2 from '@/assets/images/kprs/power-gallery-2.webp';
 import gallery4 from '@/assets/images/kprs/power-gallery-4.webp';
 
+// Building banner: framed from near the top, centred on the KPRS sign on the roof (object-position)
+const buildingBanner = { lg: heroBuilding, sm: heroBuildingSm, pos: '60% 16%' };
+
 // Page banners: large + small (phones) versions
 export const banners = {
   power: { lg: heroTransformer, sm: heroTransformerSm },
   process: { lg: pageProcess, sm: pageProcessSm },
   services: { lg: pageServices, sm: pageServicesSm },
-  contact: { lg: heroBuilding, sm: heroBuildingSm },
+  contact: buildingBanner,
 };
 
 // ---------------------------------------------------------------- Power Transformer (power.php)

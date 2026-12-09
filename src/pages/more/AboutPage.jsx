@@ -4,7 +4,8 @@ import { CtaBand, PageHero, SectionHead } from '@/components/page';
 import { FeatureTiles, StatTiles } from '@/components/page/more';
 import { BorderBeam, Marquee, SpotlightCard } from '@/components/effects';
 import { ScrollRevealText } from '@/components/effects/inner';
-import { LiquidGlassButton, NumberRoll, OrbitRing, useContainerScroll } from '@/components/effects/about';
+import { LiquidGlassButton, NumberRoll, useContainerScroll } from '@/components/effects/about';
+import leadershipPhoto from '@/assets/images/kprs/about-leadership.webp'; // 960×1200 portrait crop, 120 KB
 import { aboutPage as a, moreBanners } from '@/data/morePages';
 import { clients } from '@/data/kprs';
 
@@ -125,11 +126,16 @@ export default function AboutPage() {
             <div className="row g-5 align-items-center">
               <div className="col-12 col-lg-4" data-cue="slideInLeft">
                 <div className="k-director-card">
-                  <OrbitRing items={a.values}>
-                    <span className="k-director-mark" aria-hidden="true">
-                      <i className="bi bi-people"></i>
-                    </span>
-                  </OrbitRing>
+                  <figure className="k-director-photo">
+                    <img
+                      src={leadershipPhoto}
+                      alt={`${a.directors.join(' and ')} at the KPRS factory, in front of a KPRS power transformer`}
+                      width="960"
+                      height="1200"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </figure>
                   {a.directors.map((d) => (
                     <strong key={d}>{d}</strong>
                   ))}

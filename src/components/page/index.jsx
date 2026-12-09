@@ -15,7 +15,7 @@ export function PageHero({ eyebrow, title, highlight = [], text, image, crumb })
   return (
     <section className="k-page-hero" ref={ref}>
       <div className="k-page-hero-bg" aria-hidden="true">
-        {/* image = { lg, sm } – phones download the small version */}
+        {/* image = { lg, sm, pos? } – phones download the small version; pos = focus point (object-position) */}
         <img
           src={image.lg}
           srcSet={`${image.sm} 1000w, ${image.lg} 2000w`}
@@ -24,6 +24,7 @@ export function PageHero({ eyebrow, title, highlight = [], text, image, crumb })
           width="2000"
           height="1000"
           fetchpriority="high"
+          style={image.pos ? { objectPosition: image.pos } : undefined}
         />
       </div>
       <div className="k-page-hero-veil" aria-hidden="true"></div>

@@ -30,22 +30,42 @@ export default function GalleryPage() {
       <section className="section-lg pb-0">
         <div className="container">
           <SectionHead eyebrow="Featured" title="Recent Projects" highlight={['Projects']} center />
-          <div className="row g-4" data-cues="slideInUp">
+          <div className="k-projects">
             {gp.projects.map((p, i) => (
-              <div className="col-12 col-md-4" key={p.name}>
-                <SpotlightCard className="k-project-card">
-                  <span className="k-project-num">{String(i + 1).padStart(2, '0')}</span>
-                  <h3>{p.name}</h3>
-                  <span className="k-tag k-tag-feature">{p.rating}</span>
-                </SpotlightCard>
+              <div className="row g-4 align-items-stretch k-project-row" key={p.name} data-cue="slideInUp">
+                <div className="col-12 col-lg-4">
+                  <SpotlightCard className="k-project-card">
+                    <span className="k-project-num">{String(i + 1).padStart(2, '0')}</span>
+                    <h3>
+                      <small>Project</small>
+                      {p.name}
+                    </h3>
+                    <span className="k-tag k-tag-feature">{p.rating}</span>
+                    <span className="k-project-count">
+                      <i className="bi bi-images"></i> {p.items.length} photos
+                    </span>
+                  </SpotlightCard>
+                </div>
+                <div className="col-12 col-lg-8">
+                  <LightboxGallery items={p.items} className={`is-project is-${p.items.length}`} />
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* A glimpse: a slowly turning wheel of photos, above the full gallery grid */}
-      <div className="section-lg pb-0">
+      <section className="section-lg">
+        <div className="container">
+          <div className="k-filter-bar">
+            <FilterTabs tabs={tabs} value={group} onChange={setGroup} />
+          </div>
+          <LightboxGallery key={group} items={items} />
+        </div>
+      </section>
+
+      {/* A glimpse: a slowly turning wheel of photos, below the full gallery grid */}
+      <div className="k-wheel-wrap">
         <PhotoWheel
           items={galleryWheel}
           onOpen={(it) => lightbox.open({ type: 'image', src: it.full, title: it.title })}
@@ -60,15 +80,6 @@ export default function GalleryPage() {
           </header>
         </PhotoWheel>
       </div>
-
-      <section className="section-lg">
-        <div className="container">
-          <div className="k-filter-bar">
-            <FilterTabs tabs={tabs} value={group} onChange={setGroup} />
-          </div>
-          <LightboxGallery key={group} items={items} />
-        </div>
-      </section>
 
       <CtaBand />
     </GlassPage>

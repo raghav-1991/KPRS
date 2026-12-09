@@ -259,6 +259,14 @@ $k-ease: cubic-bezier(0.22, 1, 0.36, 1);
     strong { display: block; margin-top: 18px; font-family: $font-family-secondary; font-size: 1.35rem; font-weight: 600; }
     > span { color: rgba(255, 255, 255, 0.8); font-size: 0.92rem; }
   }
+  // Leadership: directors' photo at the top of the card
+  .k-director-photo {
+    margin: -16px -12px 4px;
+    overflow: hidden;
+    border-radius: 0.9em;
+    box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.55);
+    img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+  }
   .k-director-mark {
     display: inline-grid;
     place-items: center;
@@ -437,6 +445,21 @@ $k-ease: cubic-bezier(0.22, 1, 0.36, 1);
   .k-project-card {
     padding: 26px 24px;
     h3 { margin: 10px 0 12px; font-size: 1.15rem; font-weight: 500; }
+  }
+  // Featured projects: card + that project's photos (2 or 3 across; 2 across on phones)
+  .k-projects { display: grid; gap: 28px; }
+  .k-project-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    h3 small { display: block; margin-bottom: 4px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: $logo-orange; }
+  }
+  .k-project-count { margin-top: auto; padding-top: 16px; font-size: 0.85rem; color: rgba($dark, 0.6); i { margin-right: 4px; color: $logo-blue; } }
+  .k-focus-grid.is-project {
+    grid-template-columns: repeat(2, 1fr);
+    &.is-3 { grid-template-columns: repeat(3, 1fr); }
+    @include breakpoint-less(xs) { &.is-3 { grid-template-columns: repeat(2, 1fr); > .k-focus-card:first-child { grid-column: span 2; aspect-ratio: 16 / 9 !important; } } }
   }
   .k-project-num { color: rgba($logo-blue, 0.25); font-family: $font-family-secondary; font-size: 2rem; font-weight: 700; line-height: 1; }
 

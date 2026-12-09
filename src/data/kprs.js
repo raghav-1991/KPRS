@@ -46,8 +46,8 @@ export const company = {
       label: 'Sales',
       email: 'sales@kprsindia.com',
       phones: [
-        { label: '9741158606', href: 'tel:+919741158606' },
         { label: '9901599774', href: 'tel:+919901599774' },
+        { label: '9741158600', href: 'tel:+919741158600' },
       ],
     },
     {
@@ -209,14 +209,14 @@ export const services = [
   },
   {
     icon: 'bi-calendar2-check',
-    title: 'AMC (Annual Maintenance Charge)',
+    title: 'AMC (Annual Maintenance Contract)',
     short: 'AMC',
     tags: [{ label: 'Annual Contract', variant: 'done' }, { label: 'SME Support', variant: 'feature' }],
     text: 'KPRS maintains a regular Service & Maintenance Department, specifically for Small and Medium enterprises. We provide services on a time bound manner with short notices on case to case basis to ensure the equipment is put back to use with low bound time maintenance.',
     image: serviceAmc,
     photo: serviceAmcPhoto,
     photoPosition: 'center',
-    card: { role: 'Annual Maintenance Charge', summary: 'Time-bound annual maintenance for small and medium enterprises.', pillars: ['Plan', 'Service', 'Support'], code: 'KPRS-SV-03', coverage: 'Annual contract' },
+    card: { role: 'Annual Maintenance Contract', summary: 'Time-bound annual maintenance for small and medium enterprises.', pillars: ['Plan', 'Service', 'Support'], code: 'KPRS-SV-03', coverage: 'Annual contract' },
   },
 ];
 

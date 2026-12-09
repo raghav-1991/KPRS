@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import GlassPage from '@/components/layout/GlassPage';
 import { CtaBand, PageHero, SectionHead } from '@/components/page';
 import { LightboxGallery } from '@/components/page/more';
-import { FilterTabs, ShimmerButton } from '@/components/effects';
+import { FilterTabs } from '@/components/effects';
 import { certificatePage as c, moreBanners } from '@/data/morePages';
 
 // Content and images from https://kprs.in/certificate.php
@@ -42,12 +42,6 @@ export default function CertificatePage() {
             <FilterTabs tabs={tabs} value={group} onChange={setGroup} />
           </div>
           <LightboxGallery key={group} items={items} ratio="3 / 4" className="is-cert" />
-
-          <div className="text-center mt-5">
-            <ShimmerButton href={c.pdf} icon="bi-file-earmark-pdf" target="_blank" rel="noopener noreferrer">
-              BIS &amp; BEE Approval (PDF)
-            </ShimmerButton>
-          </div>
         </div>
       </section>
 
