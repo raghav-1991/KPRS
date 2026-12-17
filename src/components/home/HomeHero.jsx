@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ShimmerButton } from '@/components/effects';
 import { ExperienceBadge, IsiMark, IsoBadge, StarLabelMark } from './HeroMarks';
-import buildingLg from '@/assets/images/kprs/hero-building-2400.webp';
-import buildingSm from '@/assets/images/kprs/hero-building-1280.webp';
+import buildingLg from '@/assets/images/kprs/hero-facility-2400.webp';
+import buildingSm from '@/assets/images/kprs/hero-facility-1280.webp';
 // slide 2 background: transmission towers, solar and wind farm at dusk
 import gridLg from '@/assets/images/kprs/hero-power-grid-2400.webp';
 import gridSm from '@/assets/images/kprs/hero-power-grid-1280.webp';
-import buildingXs from '@/assets/images/kprs/hero-building-800.webp';
+import buildingXs from '@/assets/images/kprs/hero-facility-800.webp';
 import gridXs from '@/assets/images/kprs/hero-power-grid-800.webp';
 
 /*
@@ -200,7 +200,7 @@ const SLIDES = [
     lg: buildingLg,
     sm: buildingSm,
     xs: buildingXs,
-    alt: 'KPRS manufacturing facility, Bommasandra, Bengaluru',
+    alt: 'KPRS manufacturing facility in Bengaluru with the KPRS sign on its roof',
     Content: ExperienceSlide,
   },
   {

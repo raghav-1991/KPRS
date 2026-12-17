@@ -354,9 +354,20 @@ $radius-lg: 1.25em;
       k-kenburns 14s cubic-bezier(0.2, 0.6, 0.2, 1) both;
   }
   // Slide 1 (building): fit the photo to the slide width so the whole building shows, gentler zoom
-  .k-hs--experience .k-hs-bg img { object-position: 50% 45%; }
+  .k-hs--experience .k-hs-bg img {
+    object-position: 50% 0%; // keep the rooftop sign in view; crop the road instead
+    @include breakpoint-less(md) { object-position: 100% 0%; } // phones: slide the sign left, clear of the ISO badge
+  }
   @include breakpoint-above(lg) {
-    .k-hs--experience .k-hs-bg { left: -26px; }
+    // desktop: the photo fills the right 80% of the slide, close to "contain", so the whole building,
+    // road and car show; its left edge fades into the white behind the copy
+    .k-hs--experience .k-hs-bg {
+      left: 20%;
+      picture {
+        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%);
+        mask-image: linear-gradient(to right, transparent 0, #000 22%);
+      }
+    }
   }
   .k-hs--experience.is-active .k-hs-bg img {
     animation:
@@ -440,16 +451,18 @@ $radius-lg: 1.25em;
     font-family: $font-family-secondary;
     font-size: clamp(2.5rem, 4.7vw, 4.6rem);
     font-weight: 600;
-    line-height: 1.02;
+    line-height: 1.14;
     letter-spacing: -0.035em;
   }
   .k-rise-line {
     display: block;
     overflow: hidden;
-    padding: 0 0.08em 0.2em;
-    margin: 0 -0.08em -0.2em;
+    padding: 0 0.08em 0.22em;
+    margin: 0 -0.08em -0.22em;
   }
   .k-rise-word { display: inline-block; white-space: pre; transform: translateY(135%); }
+  // gradient words paint only inside their box: give descenders (g, y, p) room so they aren't cut
+  .k-rise-word.k-text-gradient { padding-bottom: 0.14em; margin-bottom: -0.14em; }
   .k-hs.is-active .k-rise-word { animation: k-rise 0.9s cubic-bezier(0.2, 0.75, 0.15, 1) both; }
   .k-hs.is-prev .k-rise-word { transform: none; }
 
