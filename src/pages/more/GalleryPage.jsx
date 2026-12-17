@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import GlassPage from '@/components/layout/GlassPage';
-import { CtaBand, PageHero, SectionHead } from '@/components/page';
+import { CtaBand, SectionHead } from '@/components/page';
 import { LightboxGallery } from '@/components/page/more';
 import { FilterTabs, SpotlightCard } from '@/components/effects';
 import PhotoWheel from '@/components/ui/PhotoWheel';
 import { useLightbox } from '@/components/ui/Lightbox';
-import { galleryPage as gp, galleryWheel, moreBanners } from '@/data/morePages';
+import { galleryPage as gp, galleryWheel } from '@/data/morePages';
 
 const LABELS = { Projects: 'Projects', Products: 'Products', Works: 'Shop Floor' };
 
@@ -24,7 +24,8 @@ export default function GalleryPage() {
 
   return (
     <GlassPage>
-      <PageHero title="Product Gallery" highlight={['Gallery']} text={gp.intro} image={moreBanners.gallery} />
+      {/* page title for search engines and screen readers (no visible hero) */}
+      <h1 className="visually-hidden">Product Gallery</h1>
 
       {/* Featured projects */}
       <section className="section-lg pb-0">

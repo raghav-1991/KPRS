@@ -1,8 +1,8 @@
 import GlassPage from '@/components/layout/GlassPage';
-import { CtaBand, PageHero, SectionHead } from '@/components/page';
+import { CtaBand, SectionHead } from '@/components/page';
 import { HighlightRow, LightboxGallery } from '@/components/page/more';
 import { BorderBeam, Marquee, SpotlightCard } from '@/components/effects';
-import { infrastructurePage as inf, moreBanners } from '@/data/morePages';
+import { infrastructurePage as inf } from '@/data/morePages';
 
 function EquipmentList({ items, icon, accent = '' }) {
   return (
@@ -22,12 +22,8 @@ function EquipmentList({ items, icon, accent = '' }) {
 export default function InfrastructurePage() {
   return (
     <GlassPage>
-      <PageHero
-        title="Infrastructure & Facility"
-        highlight={['Facility']}
-        text="In-house design, manufacturing and testing under one roof at Bommasandra Industrial Area, Bengaluru."
-        image={moreBanners.infrastructure}
-      />
+      {/* page title for search engines and screen readers (no visible hero) */}
+      <h1 className="visually-hidden">Infrastructure &amp; Facility</h1>
 
       {/* Overview */}
       <section className="section-lg">

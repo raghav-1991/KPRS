@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import GlassPage from '@/components/layout/GlassPage';
-import { PageHero } from '@/components/page';
 import { BlurText, SpotlightCard } from '@/components/effects';
 import { company } from '@/data/kprs';
-import { banners, contactPage } from '@/data/pages';
+import { contactPage } from '@/data/pages';
 
 const TOPICS = [
   { value: 'Sales enquiry', to: 'Sales' },
@@ -86,12 +85,8 @@ export default function ContactPage() {
   const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(company.address)}&z=15&output=embed`;
   return (
     <GlassPage>
-      <PageHero
-        title="Contact Us"
-        highlight={['Us']}
-        text={contactPage.enquiryText}
-        image={banners.contact}
-      />
+      {/* page title for search engines and screen readers (no visible hero) */}
+      <h1 className="visually-hidden">Contact Us</h1>
 
       <section className="section-lg">
         <div className="container">

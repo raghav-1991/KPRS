@@ -1,16 +1,17 @@
 import GlassPage from '@/components/layout/GlassPage';
-import { CtaBand, PageHero, SectionHead } from '@/components/page';
+import { CtaBand, SectionHead } from '@/components/page';
 import { StatTiles } from '@/components/page/more';
 import { Marquee } from '@/components/effects';
 import { clients } from '@/data/kprs';
-import { clientsPage as cp, moreBanners } from '@/data/morePages';
+import { clientsPage as cp } from '@/data/morePages';
 
 // Logos from https://kprs.in/clients.php (already in the project as WebP)
 export default function ClientsPage() {
   const half = Math.ceil(clients.length / 2);
   return (
     <GlassPage>
-      <PageHero title="Clients" highlight={['Clients']} text={cp.intro} image={moreBanners.clients} />
+      {/* page title for search engines and screen readers (no visible hero) */}
+      <h1 className="visually-hidden">Clients</h1>
 
       {/* Marquee rows */}
       <section className="section-lg pb-0">

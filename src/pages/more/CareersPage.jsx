@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import GlassPage from '@/components/layout/GlassPage';
-import { PageHero, SectionHead } from '@/components/page';
+import { SectionHead } from '@/components/page';
 import { FeatureTiles } from '@/components/page/more';
 import { SpotlightCard } from '@/components/effects';
 import { company } from '@/data/kprs';
-import { careersPage as cr, moreBanners } from '@/data/morePages';
+import { careersPage as cr } from '@/data/morePages';
 
 /*
  * No form backend yet (same as the contact page): the form opens the visitor's email app
@@ -94,7 +94,8 @@ function ApplicationForm() {
 export default function CareersPage() {
   return (
     <GlassPage>
-      <PageHero title="Careers" highlight={['Careers']} text={cr.intro} image={moreBanners.careers} />
+      {/* page title for search engines and screen readers (no visible hero) */}
+      <h1 className="visually-hidden">Careers</h1>
 
       <section className="section-lg">
         <div className="container">

@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import GlassPage from '@/components/layout/GlassPage';
-import { CtaBand, PageHero, SectionHead } from '@/components/page';
+import { CtaBand, SectionHead } from '@/components/page';
 import { LightboxGallery } from '@/components/page/more';
 import { FilterTabs } from '@/components/effects';
-import { certificatePage as c, moreBanners } from '@/data/morePages';
+import { certificatePage as c } from '@/data/morePages';
 
 // Content and images from https://kprs.in/certificate.php
 export default function CertificatePage() {
@@ -19,7 +19,8 @@ export default function CertificatePage() {
 
   return (
     <GlassPage>
-      <PageHero title="Certificates" highlight={['Certificates']} text={c.intro} image={moreBanners.certificate} crumb="Certificate" />
+      {/* page title for search engines and screen readers (no visible hero) */}
+      <h1 className="visually-hidden">Certificates</h1>
 
       <section className="section-lg">
         <div className="container">

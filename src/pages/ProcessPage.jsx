@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import GlassPage from '@/components/layout/GlassPage';
-import { CtaBand, PageHero } from '@/components/page';
+import { CtaBand } from '@/components/page';
 import { processSteps } from '@/data/kprs';
-import { banners, processDetails } from '@/data/pages';
+import { processDetails } from '@/data/pages';
 import { NumberTicker } from '@/components/effects';
 import { useScrollProgress, useScrollSpy } from '@/components/effects/inner';
 import HelixType from '@/components/ui/HelixType';
@@ -34,13 +34,8 @@ export default function ProcessPage() {
 
   return (
     <GlassPage>
-      <PageHero
-        title="Manufacturing Process"
-        highlight={['Process']}
-        text={processSteps.map((s) => s.title).join(' · ')}
-        image={banners.process}
-        crumb="Process"
-      />
+      {/* page title for search engines and screen readers (no visible hero) */}
+      <h1 className="visually-hidden">Manufacturing Process</h1>
 
       {/* Stage chips (sticky while the timeline is on screen) + timeline */}
       <div className="k-process-flow">

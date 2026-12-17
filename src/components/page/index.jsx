@@ -1,16 +1,15 @@
 // Shared building blocks for the KPRS inner pages (same look and motion as the home page).
-import { Link } from 'react-router-dom';
 import { BlurText, ShimmerButton } from '@/components/effects';
 import { company } from '@/data/kprs';
 import { contactPage } from '@/data/pages';
 import { useHeroFx } from '@/components/effects/inner';
 
 /**
- * Full-width page banner: photo + light veil, breadcrumb, blur-in title and intro.
+ * Full-width page banner: photo + light veil, blur-in title and intro.
  * Desktop: the photo drifts slower than the page (parallax), the text eases out as the banner
  * scrolls away, and a soft glass spotlight follows the cursor.
  */
-export function PageHero({ title, highlight = [], text, image, crumb }) {
+export function PageHero({ title, highlight = [], text, image }) {
   const ref = useHeroFx();
   return (
     <section className="k-page-hero" ref={ref}>
@@ -30,15 +29,7 @@ export function PageHero({ title, highlight = [], text, image, crumb }) {
       <div className="k-page-hero-veil" aria-hidden="true"></div>
       <div className="k-page-hero-spot" aria-hidden="true"></div>
       <div className="container k-page-hero-inner">
-        <nav className="k-crumbs" aria-label="Breadcrumb">
-          <Link to="/">
-            <i className="bi bi-house-door"></i>
-            Home
-          </Link>
-          <i className="bi bi-chevron-right k-crumbs-sep" aria-hidden="true"></i>
-          <span aria-current="page">{crumb || title}</span>
-        </nav>
-        <BlurText text={title} as="h1" className="k-page-title mt-4" highlight={highlight} />
+        <BlurText text={title} as="h1" className="k-page-title" highlight={highlight} />
         {text && <p className="k-page-lead">{text}</p>}
       </div>
     </section>

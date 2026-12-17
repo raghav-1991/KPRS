@@ -61,7 +61,7 @@ export default function HomeProcess() {
       <div className="container">
         <div className="k-section-head text-center">
           <BlurText text="Manufacturing Process" className="k-section-title" highlight={['Process']} />
-          <p className="k-lead mx-auto">Quality-focused manufacturing, inspection and testing – every transformer passes seven controlled stages.</p>
+          <p className="k-lead mx-auto">Quality-focused manufacturing, inspection and testing – every transformer passes eight controlled stages.</p>
         </div>
 
         <div className="k-chapters" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>

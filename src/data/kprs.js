@@ -19,6 +19,7 @@ import processDrying from '@/assets/images/kprs/process-drying.webp';
 import processFinalAssembly from '@/assets/images/kprs/process-final-assembly.webp';
 import processTesting from '@/assets/images/kprs/process-testing.webp';
 import processPainting from '@/assets/images/kprs/process-painting.webp';
+import processDispatch from '@/assets/images/kprs/process-dispatch.webp'; // finished power transformer on the KPRS shop floor
 import serviceMaintenance from '@/assets/images/kprs/service-maintenance.webp';
 import serviceRepairs from '@/assets/images/kprs/service-repairs.webp';
 import serviceAmc from '@/assets/images/kprs/service-amc.webp';
@@ -175,9 +176,14 @@ export const processSteps = [
     image: processTesting,
   },
   {
-    title: 'Painting & Dispatch',
-    text: 'All transformers are coated with a final coat of finish paint before delivery to the customer. The transformer tank is primer coated.',
+    title: 'Painting',
+    text: 'Every tank is cleaned and primer coated, then finished in shade 631 admiralty gray as per IS 5 – or the colour named in the purchase order – to protect it from corrosion and weather.',
     image: processPainting,
+  },
+  {
+    title: 'Dispatch',
+    text: 'After a final check of fittings, bushings and nameplate details, the transformer is packed and dispatched to the customer destination as per agreed terms, with its test reports and certificates.',
+    image: processDispatch,
   },
 ];
 

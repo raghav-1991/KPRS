@@ -1,15 +1,16 @@
 import GlassPage from '@/components/layout/GlassPage';
-import { CtaBand, PageHero, SectionHead } from '@/components/page';
+import { CtaBand, SectionHead } from '@/components/page';
 import { ShimmerButton, SpotlightCard, Tags } from '@/components/effects';
 import ServicesGlance from '@/components/page/ServicesGlance';
 import { services } from '@/data/kprs';
-import { banners, serviceFeatures, servicesIntro } from '@/data/pages';
+import { serviceFeatures } from '@/data/pages';
 
 // Content from https://kprs.in/services.php (images: the home page service photos)
 export default function ServicesPage() {
   return (
     <GlassPage>
-      <PageHero title="Services" highlight={['Services']} text={servicesIntro} image={banners.services} />
+      {/* page title for search engines and screen readers (no visible hero) */}
+      <h1 className="visually-hidden">Services</h1>
 
       {/* Services named on services.php */}
       <section className="section-lg">

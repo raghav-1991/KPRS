@@ -2,27 +2,15 @@
 // (power.php, process.php, services.php, contact.php). Contact numbers/emails: footer details.
 
 import heroTransformer from '@/assets/images/kprs/hero-transformer-2400.webp';
-import heroBuilding from '@/assets/images/kprs/hero-building-2400.webp';
-import pageProcess from '@/assets/images/kprs/page-process.webp';
-import pageServices from '@/assets/images/kprs/page-services.webp';
 import heroTransformerSm from '@/assets/images/kprs/hero-transformer-1280.webp';
-import heroBuildingSm from '@/assets/images/kprs/hero-building-1280.webp';
-import pageProcessSm from '@/assets/images/kprs/page-process-1000.webp';
-import pageServicesSm from '@/assets/images/kprs/page-services-1000.webp';
 import productPower from '@/assets/images/kprs/product-power.webp';
 import gallery25mva from '@/assets/images/kprs/power-gallery-25mva.webp';
 import gallery2 from '@/assets/images/kprs/power-gallery-2.webp';
 import gallery4 from '@/assets/images/kprs/power-gallery-4.webp';
 
-// Building banner: framed from near the top, centred on the KPRS sign on the roof (object-position)
-const buildingBanner = { lg: heroBuilding, sm: heroBuildingSm, pos: '60% 16%' };
-
 // Page banners: large + small (phones) versions
 export const banners = {
   power: { lg: heroTransformer, sm: heroTransformerSm },
-  process: { lg: pageProcess, sm: pageProcessSm },
-  services: { lg: pageServices, sm: pageServicesSm },
-  contact: buildingBanner,
 };
 
 // ---------------------------------------------------------------- Power Transformer (power.php)
@@ -120,8 +108,16 @@ export const processDetails = {
   'Testing & Inspection': [
     'All transformers manufactured are subjected to 100% routine testing as per IS 2026 and IS 1180. Test reports and certificates for each KPRS transformer are made available to the customers.',
   ],
-  'Painting & Dispatch': [
-    'All transformers are coated with a final coat of finish paint before delivery to the customer. The transformer tank is primer coated. The finish paint is generally shade 631 admiralty gray as per IS 5. Other color of finish paint is applied if the customer specifically mentions it in the purchase order. Extra paint for touch up is given on request. The transformer is dispatched to the customer destination as per agreed terms.',
+  Painting: [
+    'All transformers are coated with a final coat of finish paint before delivery to the customer. The transformer tank is primer coated. The finish paint is generally shade 631 admiralty gray as per IS 5. Other color of finish paint is applied if the customer specifically mentions it in the purchase order. Extra paint for touch up is given on request.',
+    'Before painting, the tank, radiators, conservator and other fabricated parts are cleaned of rust, scale, weld spatter, oil and grease, so that the primer bonds firmly to the steel.',
+    'The primer and finish coats protect the transformer against corrosion, moisture and weather at site – important for units that work outdoors for decades. The finished surface is checked for an even coat and touched up wherever needed.',
+  ],
+  Dispatch: [
+    'The transformer is dispatched to the customer destination as per agreed terms.',
+    'Before dispatch, every transformer gets a final inspection: fittings, bushings, valves, gauges and terminal markings are checked, and the rating plate details are verified against the purchase order.',
+    'Depending on the size and the transport route, parts such as radiators, the conservator or bushings may be removed and packed separately, then refitted at site. The transformer is loaded and secured for the journey.',
+    'The test reports and certificates for the transformer go to the customer, so the unit can be installed and commissioned with confidence.',
   ],
 };
 

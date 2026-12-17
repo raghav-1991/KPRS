@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
 import GlassPage from '@/components/layout/GlassPage';
-import { CtaBand, PageHero, SectionHead } from '@/components/page';
+import { CtaBand, SectionHead } from '@/components/page';
 import { FeatureTiles, StatTiles } from '@/components/page/more';
 import { BorderBeam, Marquee, SpotlightCard } from '@/components/effects';
 import { ScrollRevealText } from '@/components/effects/inner';
 import { LiquidGlassButton, NumberRoll, useContainerScroll } from '@/components/effects/about';
 import leadershipPhoto from '@/assets/images/kprs/about-leadership.webp'; // 960×1200 portrait crop, 120 KB
-import { aboutPage as a, moreBanners } from '@/data/morePages';
+import { aboutPage as a } from '@/data/morePages';
 import { clients } from '@/data/kprs';
 
 // Content from the KPRS company profile (KPRS INTRO - 2.pdf); quality policy from https://kprs.in/about.php
@@ -17,7 +17,8 @@ export default function AboutPage() {
   const half = Math.ceil(clients.length / 2);
   return (
     <GlassPage>
-      <PageHero title="About Us" highlight={['Us']} text={a.heroText} image={moreBanners.about} />
+      {/* page title for search engines and screen readers (no visible hero) */}
+      <h1 className="visually-hidden">About Us</h1>
 
       {/* 1. About us */}
       <section className="section-lg">

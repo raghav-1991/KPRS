@@ -1,14 +1,15 @@
 import GlassPage from '@/components/layout/GlassPage';
-import { CtaBand, PageHero } from '@/components/page';
+import { CtaBand } from '@/components/page';
 import { LightboxGallery } from '@/components/page/more';
 import { ScrollTimeline } from '@/components/effects';
-import { eventsPage as ev, moreBanners } from '@/data/morePages';
+import { eventsPage as ev } from '@/data/morePages';
 
 // Events and photos from https://kprs.in/events.php
 export default function EventsPage() {
   return (
     <GlassPage>
-      <PageHero title="Events" highlight={['Events']} text={ev.intro} image={moreBanners.events} />
+      {/* page title for search engines and screen readers (no visible hero) */}
+      <h1 className="visually-hidden">Events</h1>
 
       <section className="section-lg">
         <div className="container">

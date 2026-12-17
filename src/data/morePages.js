@@ -38,17 +38,10 @@ const buildingBanner = { lg: heroBuilding, sm: heroBuildingSm, pos: '60% 16%' };
 export const kp = (path) => `/images/${encodeURI(path.replace(/\.(jpe?g|png)$/i, '.webp'))}`;
 
 export const moreBanners = {
-  about: buildingBanner,
-  infrastructure: buildingBanner, // same banner as About us
-  certificate: { lg: pageProcess, sm: pageProcessSm },
   furnace: { lg: pageProcess, sm: pageProcessSm },
   dry: { lg: pageServices, sm: pageServicesSm },
   distribution: { lg: heroTransformer, sm: heroTransformerSm },
   guidelines: buildingBanner,
-  clients: { lg: pageServices, sm: pageServicesSm },
-  gallery: { lg: heroTransformer, sm: heroTransformerSm },
-  events: buildingBanner,
-  careers: buildingBanner,
 };
 
 // ------------------------------------------------------------------ About us
