@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ShimmerButton } from '@/components/effects';
 import { clients } from '@/data/kprs';
@@ -309,14 +308,6 @@ export function TransformerHero({ product = 'power', title = ['Power', 'Transfor
     <section className="k-pth" aria-labelledby="pth-title">
       <div className="container k-pth-inner">
         <div className="k-pth-copy">
-          <nav className="k-crumbs" aria-label="Breadcrumb" ref={(el) => (fadeRefs.current[0] = el)}>
-            <Link to="/">
-              <i className="bi bi-house-door"></i>
-              Home
-            </Link>
-            <i className="bi bi-chevron-right k-crumbs-sep" aria-hidden="true"></i>
-            <span aria-current="page">{title.join(' ')}</span>
-          </nav>
           <h1 className="k-page-title k-pth-title" id="pth-title">
             {title.map((word, i) => (
               <span className="k-pth-mask" key={word}>

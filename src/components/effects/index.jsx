@@ -211,23 +211,39 @@ export function SafeImg({ src, alt = '', className = '', ...rest }) {
 
 /**
  * Focus cards (21st.dev / Aceternity "focus cards"): hovering one card blurs and dims the rest.
- * items = [{ src, full?, title, sub? }] – clicking opens `onOpen(item)` (e.g. the lightbox).
+ * items = [{ src, full?, title, sub?, href? }] – clicking opens `onOpen(item)` (e.g. the lightbox);
+ * an item with `href` (e.g. a certificate PDF) is a link that opens in a new tab instead.
  */
+// a focus card is a link when the item has `href` (opens in a new tab), otherwise a button
+function FocusCardTag({ it, onOpen, children, ...rest }) {
+  if (it.href) {
+    return (
+      <a href={it.href} target="_blank" rel="noopener noreferrer" aria-label={`Open ${it.title} (PDF, opens in a new tab)`} {...rest}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <button type="button" onClick={() => onOpen?.(it)} aria-label={`Open ${it.title}`} {...rest}>
+      {children}
+    </button>
+  );
+}
+
 export function FocusCards({ items, onOpen, className = '', ratio = '4 / 3' }) {
   const [hovered, setHovered] = useState(null);
   return (
     <div className={`k-focus-grid ${hovered != null ? 'has-hover' : ''} ${className}`} onMouseLeave={() => setHovered(null)}>
       {items.map((it, i) => (
-        <button
-          type="button"
+        <FocusCardTag
           key={`${it.src}-${i}`}
+          it={it}
           data-img-card
-          className={`k-focus-card ${hovered === i ? 'is-focus' : ''}`}
+          className={`k-focus-card ${it.href ? 'is-link' : ''} ${hovered === i ? 'is-focus' : ''}`}
           style={{ aspectRatio: ratio }}
           onMouseEnter={() => setHovered(i)}
           onFocus={() => setHovered(i)}
-          onClick={() => onOpen?.(it)}
-          aria-label={`Open ${it.title}`}
+          onOpen={onOpen}
         >
           <SafeImg src={it.src} alt={it.title} />
           <span className="k-focus-veil" aria-hidden="true"></span>
@@ -236,9 +252,9 @@ export function FocusCards({ items, onOpen, className = '', ratio = '4 / 3' }) {
             {it.title}
           </span>
           <span className="k-focus-zoom" aria-hidden="true">
-            <i className="bi bi-arrows-angle-expand"></i>
+            <i className={`bi ${it.href ? 'bi-file-earmark-pdf' : 'bi-arrows-angle-expand'}`}></i>
           </span>
-        </button>
+        </FocusCardTag>
       ))}
     </div>
   );

@@ -276,16 +276,17 @@ export const infrastructurePage = {
 };
 
 // ------------------------------------------------------------------ Certificates (certificate.php)
-const cert = (path, title, group, date) => ({ src: kp(path), full: kp(path), title, sub: date || group, group });
+// each certificate card opens its PDF (public/pdf) in a new tab
+const cert = (path, title, group, date, pdf) => ({ src: kp(path), full: kp(path), title, sub: date || group, group, href: `/pdf/${pdf}` });
 export const certificatePage = {
   intro:
     'KPRS manufactures ISI licensed, BIS approved and star rated transformers. Our quality system is ISO 9001 certified, and our transformers are approved by the state electricity supply companies.',
   groups: ['ISO', 'KSPCB', 'NSIC', 'Udyam'],
   items: [
-    cert('certificate/iso-2026-2029.webp', 'ISO 9001:2015 Certificate', 'ISO', 'Valid till 04.10.2029'),
-    cert('certificate/kspcb-consent.webp', 'KSPCB Consent for Operation', 'KSPCB', 'Valid till 31.12.2040'),
-    cert('certificate/nsic-1.webp', 'NSIC – Government Purchase Enlistment', 'NSIC', 'Valid till 23.09.2028'),
-    cert('certificate/udyam-2026-27.webp', 'Udyam Registration Certificate', 'Udyam', 'MSME · 2026-27'),
+    cert('certificate/iso-2026-2029.webp', 'ISO 9001:2015 Certificate', 'ISO', 'Valid till 04.10.2029', 'iso-9001-certificate-2026-2029.pdf'),
+    cert('certificate/kspcb-consent.webp', 'KSPCB Consent for Operation', 'KSPCB', 'Valid till 31.12.2040', 'kspcb-consent-for-operation.pdf'),
+    cert('certificate/nsic-1.webp', 'NSIC – Government Purchase Enlistment', 'NSIC', 'Valid till 23.09.2028', 'nsic-registration-certificate.pdf'),
+    cert('certificate/udyam-2026-27.webp', 'Udyam Registration Certificate', 'Udyam', 'MSME · 2026-27', 'udyam-certificate-2026-27.pdf'),
   ],
   pdf: 'https://kprs.in/images/KPRS%20Transformers%20approved%20by%20BIS%20%26%20BEE.pdf',
 };

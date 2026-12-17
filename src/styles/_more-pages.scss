@@ -153,6 +153,7 @@ $k-ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 .k-ftab.is-active .k-ftab-count { background: rgba(255, 255, 255, 0.22); }
   .k-focus-grid.is-cert .k-focus-card img { object-fit: contain; padding: 10px; background: white; }
+  .k-focus-card.is-link { cursor: pointer; color: inherit; text-decoration: none; } // certificate cards: open the PDF
   .k-focus-grid.has-hover .k-focus-card:not(.is-focus) { filter: blur(3px) grayscale(0.3); opacity: 0.6; transform: scale(0.98); }
   .k-focus-card.is-focus { transform: translateY(-4px); img { transform: scale(1.06); } }
   .k-focus-veil {
