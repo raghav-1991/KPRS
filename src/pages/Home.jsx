@@ -6,6 +6,7 @@ import HomeGallery from '@/components/home/HomeGallery';
 import HomeProcess from '@/components/home/HomeProcess';
 import HomeServices from '@/components/home/HomeServices';
 import HomeClients from '@/components/home/HomeClients';
+import HomeProjectsMap from '@/components/home/HomeProjectsMap';
 import HomeTestimonials from '@/components/home/HomeTestimonials';
 
 /** KPRS home page – same sections as https://kprs.in/ (the footer comes from the layout). */
@@ -19,6 +20,7 @@ export default function Home() {
       <HomeProcess />
       <HomeServices />
       <HomeClients />
+      <HomeProjectsMap />
       <HomeTestimonials />
     </GlassPage>
   );
