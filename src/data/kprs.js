@@ -66,6 +66,8 @@ export const company = {
     { label: 'LinkedIn', icon: 'bi-linkedin', href: 'https://www.linkedin.com/in/kprs-transformers-b3b280174/' },
     { label: 'Instagram', icon: 'bi-instagram', href: 'https://www.instagram.com/kprstrans/' },
   ],
+  // WhatsApp chat link, as on kprs.in (+91 99015 99774); used by the side social widget
+  whatsapp: { label: 'WhatsApp', icon: 'bi-whatsapp', href: 'https://wa.me/919901599774', number: '+91 99015 99774' },
   copyright: `© ${new Date().getFullYear()} KPRS, All Rights Reserved`,
 };
 
@@ -285,6 +287,11 @@ export const footerQuickLinks = [
   { label: 'Services', to: '/services' },
   { label: 'Infrastructure & Facility', to: '/infrastructure' },
   { label: 'Contact Us', to: '/contact' },
+];
+// bottom bar of the footer
+export const footerLegalLinks = [
+  { label: 'Privacy Policy', to: '/privacy-policy' },
+  { label: 'Terms & Conditions', to: '/terms-and-conditions' },
 ];
 export const footerProducts = [
   { label: 'Power Transformer', to: '/power-transformer' },

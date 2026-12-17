@@ -7,8 +7,8 @@
 // (WebP, max 1600 px, each under 200 KB) in public/images/, same folders and file names –
 // see `kp()` below. Keep new images under 200 KB too.
 
-import heroBuilding from '@/assets/images/kprs/hero-building-2400.webp';
-import heroBuildingSm from '@/assets/images/kprs/hero-building-1280.webp';
+import bannerGuidelines from '@/assets/images/kprs/banner-guidelines-2000.webp'; // Pexels photo 28196491 (free to use)
+import bannerGuidelinesSm from '@/assets/images/kprs/banner-guidelines-1000.webp';
 import heroTransformer from '@/assets/images/kprs/hero-transformer-2400.webp';
 import heroTransformerSm from '@/assets/images/kprs/hero-transformer-1280.webp';
 import welcomeHall from '@/assets/images/kprs/welcome-hall.webp'; // same photo as the home page Welcome section (1200×780)
@@ -28,8 +28,6 @@ import processDrying from '@/assets/images/kprs/process-drying.webp';
 import processFinal from '@/assets/images/kprs/process-final-assembly.webp';
 import gallery25mva from '@/assets/images/kprs/power-gallery-25mva.webp';
 
-// Building banner: framed from near the top, centred on the KPRS sign on the roof (object-position)
-const buildingBanner = { lg: heroBuilding, sm: heroBuildingSm, pos: '60% 16%' };
 
 /**
  * Optimised local copy of a kprs.in image: kp('gallery/13.jpg') -> '/images/gallery/13.webp'
@@ -41,7 +39,7 @@ export const moreBanners = {
   furnace: { lg: pageProcess, sm: pageProcessSm },
   dry: { lg: pageServices, sm: pageServicesSm },
   distribution: { lg: heroTransformer, sm: heroTransformerSm },
-  guidelines: buildingBanner,
+  guidelines: { lg: bannerGuidelines, sm: bannerGuidelinesSm, pos: '60% 30%' }, // inspector with a checklist
 };
 
 // ------------------------------------------------------------------ About us
@@ -61,7 +59,6 @@ export const aboutPage = {
   ],
   belief:
     "We believe that a transformer is more than an electrical product – it is an essential part of our customer's operations, productivity and growth.",
-  badges: ['BIS Licensed', 'ISO 9001 Certified', 'MSME & SSI Registered', 'Star Rated Transformers'],
   // Manufacturing capabilities
   stats: [
     { value: 1992, start: 1950, label: 'Established' },

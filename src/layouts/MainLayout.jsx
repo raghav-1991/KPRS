@@ -3,11 +3,12 @@ import { Outlet, useLocation, useMatches } from 'react-router-dom';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import ScrollToTop from '@/components/layout/ScrollToTop';
+import SocialDock from '@/components/layout/SocialDock';
 import Preloader from '@/components/layout/Preloader';
 import useScrollCue from '@/hooks/useScrollCue';
 import useDocumentTitle from '@/hooks/useDocumentTitle';
 
-/** Shared page chrome: header, footer, back-to-top. */
+/** Shared page chrome: header, footer, social widget, back-to-top. */
 export default function MainLayout() {
   const { pathname } = useLocation();
   const matches = useMatches();
@@ -32,6 +33,7 @@ export default function MainLayout() {
         </Suspense>
       </main>
       <Footer />
+      <SocialDock />
       <ScrollToTop />
     </>
   );

@@ -8,6 +8,7 @@ import Home from '@/pages/Home';
 import PowerTransformer from '@/pages/PowerTransformer';
 import ProcessPage from '@/pages/ProcessPage';
 import ServicesPage from '@/pages/ServicesPage';
+import ServiceDetailPage from '@/pages/ServiceDetailPage';
 import ContactPage from '@/pages/ContactPage';
 import AboutPage from '@/pages/more/AboutPage';
 import InfrastructurePage from '@/pages/more/InfrastructurePage';
@@ -18,6 +19,8 @@ import DistributionPage from '@/pages/more/DistributionPage';
 import GuidelinesPage from '@/pages/more/GuidelinesPage';
 import ClientsPage from '@/pages/more/ClientsPage';
 import GalleryPage from '@/pages/more/GalleryPage';
+import ProjectsPage from '@/pages/more/ProjectsPage';
+import LegalPage from '@/pages/more/LegalPage';
 import EventsPage from '@/pages/more/EventsPage';
 import CareersPage from '@/pages/more/CareersPage';
 
@@ -34,6 +37,12 @@ const routes = [
       page('power-transformer', PowerTransformer, 'Power Transformer'),
       page('process', ProcessPage, 'Manufacturing Process'),
       page('services', ServicesPage, 'Services'),
+      // one page per service (content in data/servicePages.js); keyed so each opens fresh
+      ...[
+        ['maintenance', 'Maintenance Services'],
+        ['repairs', 'Transformer Repairs'],
+        ['amc', 'AMC (Annual Maintenance Contract)'],
+      ].map(([slug, title]) => ({ path: `services/${slug}`, element: <ServiceDetailPage key={slug} slug={slug} />, handle: { title } })),
       page('contact', ContactPage, 'Contact Us'),
       page('about-us', AboutPage, 'About Us'),
       page('infrastructure', InfrastructurePage, 'Infrastructure & Facility'),
@@ -44,8 +53,11 @@ const routes = [
       page('standards-and-guidelines', GuidelinesPage, 'Standard and Guidelines'),
       page('clients', ClientsPage, 'Clients'),
       page('gallery', GalleryPage, 'Product Gallery'),
+      page('projects', ProjectsPage, 'Projects'),
       page('events', EventsPage, 'Events'),
       page('careers', CareersPage, 'Careers'),
+      { path: 'privacy-policy', element: <LegalPage key="privacy" doc="privacy" />, handle: { title: 'Privacy Policy' } },
+      { path: 'terms-and-conditions', element: <LegalPage key="terms" doc="terms" />, handle: { title: 'Terms & Conditions' } },
       // Old demo URL → home
       { path: 'home/corporate', element: <Navigate to="/" replace /> },
       // Duplicate of the home page for trying out variations

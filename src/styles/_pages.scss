@@ -458,3 +458,7 @@
   }
 }
 .theme-light .k-contact-line .k-footer-sep { margin: 0 6px; }
+
+// Inner pages without a visible hero (the title is a visually-hidden h1): the first section starts
+// 65px below the header instead of the usual 110px section padding.
+h1.visually-hidden + .section-lg { padding-top: 65px; }

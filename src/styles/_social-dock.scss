@@ -1,0 +1,175 @@
+// -------------------------------------------------------------
+// Sticky social widget (components/layout/SocialDock.jsx): glass strip on the right edge,
+// brand-coloured icons with a sliding name tag; WhatsApp is always green and gently pulses.
+// -------------------------------------------------------------
+
+$sd-brands: (
+  facebook: #1877f2,
+  x: #0f1419,
+  linkedin: #0a66c2,
+  instagram: #d62976,
+  whatsapp: #25d366,
+);
+$sd-instagram: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+$sd-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+@keyframes k-sd-in { from { opacity: 0; transform: translate(24px, -50%); } to { opacity: 1; transform: translate(0, -50%); } }
+@keyframes k-sd-in-m { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes k-sd-pulse { 0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55); } 70%, 100% { box-shadow: 0 0 0 12px rgba(37, 211, 102, 0); } }
+
+.k-social-dock {
+  position: fixed;
+  z-index: 980; // below the header menus and popups
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  animation: k-sd-in 0.8s 0.6s $sd-ease both;
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 8px;
+    list-style: none;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.62);
+    box-shadow: 0 18px 40px -18px rgba(10, 26, 51, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+  }
+  li { position: relative; }
+  li.is-toggle { display: none; } // phones only
+  // WhatsApp sits a little apart, under a hairline
+  li.is-whatsapp { margin-top: 4px; padding-top: 12px; border-top: 1px solid rgba(10, 26, 51, 0.1); }
+
+  a {
+    --sd-c: #0449a9;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: white;
+    color: var(--sd-c);
+    font-size: 1.12rem;
+    text-decoration: none;
+    box-shadow: 0 4px 12px -6px rgba(10, 26, 51, 0.35);
+    transition: transform 0.35s $sd-ease, background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+    i { transition: transform 0.35s $sd-ease; }
+    &:hover, &:focus-visible {
+      transform: scale(1.1);
+      background: var(--sd-c);
+      color: white;
+      box-shadow: 0 10px 22px -8px var(--sd-c);
+      i { transform: rotate(-8deg) scale(1.05); }
+      .k-social-tip { opacity: 1; transform: translate(0, -50%); }
+    }
+    &:focus-visible { outline: 2px solid var(--sd-c); outline-offset: 3px; }
+  }
+  @each $name, $c in $sd-brands {
+    .is-#{$name} a { --sd-c: #{$c}; }
+  }
+  .is-instagram a:hover, .is-instagram a:focus-visible { background: $sd-instagram; }
+  .is-whatsapp a {
+    background: #25d366;
+    color: white;
+    font-size: 1.3rem;
+    animation: k-sd-pulse 2.4s 1.6s ease-out infinite;
+    &:hover, &:focus-visible { background: #1ebe5b; animation: none; }
+  }
+
+  // name tag, slides out to the left on hover / focus
+  .k-social-tip {
+    position: absolute;
+    right: calc(100% + 14px);
+    top: 50%;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--sd-c);
+    color: white;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(8px, -50%);
+    transition: opacity 0.25s ease, transform 0.35s $sd-ease;
+    box-shadow: 0 8px 18px -8px rgba(10, 26, 51, 0.45);
+    &::after { // little arrow towards the icon
+      content: '';
+      position: absolute;
+      left: 100%;
+      top: 50%;
+      border: 5px solid transparent;
+      border-left-color: var(--sd-c);
+      transform: translateY(-50%);
+    }
+  }
+  .is-instagram .k-social-tip { background: #d62976; }
+
+  // phones: WhatsApp + a share button in the bottom-right corner (above back-to-top);
+  // the share button fans the other icons out upwards
+  @include breakpoint-less(md) {
+    top: auto;
+    right: 16px;
+    bottom: 88px;
+    transform: none;
+    animation-name: k-sd-in-m;
+    ul {
+      align-items: center;
+      gap: 10px;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    a { width: 40px; height: 40px; font-size: 1rem; box-shadow: 0 8px 18px -8px rgba(10, 26, 51, 0.45); }
+    li:not(.is-toggle):not(.is-whatsapp) {
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(14px) scale(0.6);
+      transition: opacity 0.2s ease, transform 0.3s $sd-ease, visibility 0s linear 0.3s;
+    }
+    &.is-open li:not(.is-toggle):not(.is-whatsapp) {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.25s ease calc(var(--sd-i) * 45ms), transform 0.4s $sd-ease calc(var(--sd-i) * 45ms), visibility 0s;
+    }
+    li.is-toggle { display: block; }
+    li.is-toggle button {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      color: #0449a9;
+      font-size: 1rem;
+      box-shadow: 0 8px 18px -8px rgba(10, 26, 51, 0.45);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      transition: background 0.25s ease, color 0.25s ease, transform 0.3s $sd-ease;
+      &:focus-visible { outline: 2px solid #0449a9; outline-offset: 3px; }
+    }
+    &.is-open li.is-toggle button { background: #0449a9; color: white; transform: rotate(90deg); }
+    li.is-whatsapp { margin: 0; padding: 0; border: 0; }
+    .is-whatsapp a { width: 52px; height: 52px; font-size: 1.5rem; }
+    .k-social-tip { display: none; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-social-dock { animation: none; }
+  .k-social-dock .is-whatsapp a { animation: none; }
+}
+
+@media print { .k-social-dock { display: none; } }

@@ -461,9 +461,13 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
     font-size: 14px;
     color: rgba($dark, .6);
   }
-  .k-glance-cta {
-    display: flex;
-    justify-content: center;
-    margin-top: 18px;
-  }
 }
+
+// Services page: the folders fan out upwards, so the space below them can be tight – the gap to the
+// next section is 40% of the usual two section paddings (220px → 88px desktop, 140px → 56px phone).
+.section-lg.k-glance {
+  padding-bottom: 88px;
+  @include breakpoint-less(lg) { padding-bottom: 72px; }
+  @include breakpoint-less(md) { padding-bottom: 56px; }
+}
+.section-lg.k-glance + .section-lg { padding-top: 0; }

@@ -32,6 +32,8 @@ $pt-navy: #0a1a33;
   }
 }
 .k-pth-copy {
+  position: relative;
+  z-index: 2; // above the 3D view, which reaches under the end of this column (see .k-pth-view)
   align-self: center;
   text-shadow: 0 0 2px rgba(255, 255, 255, 0.85), 0 1px 14px rgba(255, 255, 255, 0.95);
   .k-text-gradient, .k-eyebrow, .k-crumbs { text-shadow: none; }
@@ -66,6 +68,9 @@ $pth-ink: #0b2341;
   position: relative;
   flex: 1 1 auto;
   min-height: 500px;
+  // two columns: the view reaches 120px under the text column, so the model can sit a fixed 50px
+  // from the end of the text (transformer-scene.js keeps it there; the text stays on top)
+  @include breakpoint-above(md) { margin-left: -120px; }
   @include breakpoint-less(md) {
     flex: none;
     min-height: 0;

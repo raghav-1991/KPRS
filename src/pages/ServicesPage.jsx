@@ -1,9 +1,11 @@
+import { Link } from 'react-router-dom';
 import GlassPage from '@/components/layout/GlassPage';
 import { CtaBand, SectionHead } from '@/components/page';
 import { ShimmerButton, SpotlightCard, Tags } from '@/components/effects';
 import ServicesGlance from '@/components/page/ServicesGlance';
 import { services } from '@/data/kprs';
 import { serviceFeatures } from '@/data/pages';
+import { servicePages, servicePath } from '@/data/servicePages';
 
 // Content from https://kprs.in/services.php (images: the home page service photos)
 export default function ServicesPage() {
@@ -11,6 +13,9 @@ export default function ServicesPage() {
     <GlassPage>
       {/* page title for search engines and screen readers (no visible hero) */}
       <h1 className="visually-hidden">Services</h1>
+
+      {/* Services at a glance: glass folders that open onto each service below */}
+      <ServicesGlance />
 
       {/* Services named on services.php */}
       <section className="section-lg">
@@ -27,9 +32,6 @@ export default function ServicesPage() {
           </div>
         </div>
       </section>
-
-      {/* Services at a glance: glass folders that open onto each service below */}
-      <ServicesGlance />
 
       {/* Service details */}
       <section className="section-box">
@@ -49,9 +51,15 @@ export default function ServicesPage() {
                     <Tags tags={s.tags} className="mt-3" />
                     <h3>{s.title}</h3>
                     <p>{s.text}</p>
-                    <ShimmerButton size="sm" href="/contact">
-                      Send Enquiry
-                    </ShimmerButton>
+                    <div className="k-page-actions">
+                      <ShimmerButton size="sm" href="/contact">
+                        Send Enquiry
+                      </ShimmerButton>
+                      <Link className="k-hs-ghost" to={servicePath(servicePages[i].slug)}>
+                        View details
+                        <i className="bi bi-arrow-right"></i>
+                      </Link>
+                    </div>
                   </div>
                 </article>
               ))}

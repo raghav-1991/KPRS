@@ -1,0 +1,208 @@
+// -------------------------------------------------------------
+// Privacy Policy and Terms & Conditions (pages/more/LegalPage.jsx):
+// summary cards, sticky "On this page" list and a readable text column.
+// -------------------------------------------------------------
+
+$lg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+.theme-light {
+  .k-legal {
+    overflow: clip; // clips like .section-lg's overflow:hidden, but lets the contents list stick
+    .k-section-head { margin-bottom: 0; .k-lead { max-width: 760px; } }
+    .k-legal-updated {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 6px 0 0;
+      color: $dark;
+      font-size: 0.88rem;
+      i { color: $logo-blue; }
+    }
+  }
+
+  // three summary cards
+  .k-legal-glance { margin-top: 36px; }
+  .k-legal-glance-card {
+    height: 100%;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 22px 22px;
+    border-radius: 18px;
+    > i {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: rgba($logo-blue, 0.08);
+      color: $logo-blue;
+      font-size: 1.3rem;
+    }
+    h3 { margin: 2px 0 4px; font-size: 1.05rem; font-weight: 600; }
+    p { margin: 0; color: $dark; font-size: 0.92rem; line-height: 1.55; }
+  }
+
+  .k-legal-body { margin-top: 28px; }
+
+  // contents list (sticky beside the text on large screens)
+  .k-legal-toc {
+    padding: 22px 18px;
+    border-radius: 18px;
+    @include breakpoint-above(lg) { position: sticky; top: 110px; }
+    ol { margin: 10px 0 0; padding: 0; list-style: none; counter-reset: toc; }
+    li { counter-increment: toc; }
+    a {
+      position: relative;
+      display: flex;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      color: $dark;
+      font-size: 0.9rem;
+      line-height: 1.35;
+      text-decoration: none;
+      transition: background 0.25s ease, color 0.25s ease;
+      &::before {
+        content: counter(toc, decimal-leading-zero);
+        flex: none;
+        width: 1.6em;
+        color: rgba($logo-blue, 0.55);
+        font-family: $font-family-secondary;
+        font-size: 0.8rem;
+        font-weight: 600;
+        line-height: 1.7;
+      }
+      &:hover { background: rgba($logo-blue, 0.06); color: $logo-blue; }
+      &.is-active {
+        background: rgba($logo-blue, 0.09);
+        color: $logo-blue;
+        font-weight: 600;
+        &::before { color: $logo-orange; }
+      }
+    }
+    // phones / tablets: a compact two-column list above the text
+    @include breakpoint-less(lg) {
+      ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; }
+    }
+    @include breakpoint-less(sm) {
+      ol { grid-template-columns: 1fr; }
+    }
+  }
+  .k-legal-toc-title {
+    display: block;
+    padding: 0 10px;
+    color: $logo-blue;
+    font-family: $font-family-secondary;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  // the text
+  .k-legal-article {
+    padding: 44px 48px;
+    border-radius: 22px;
+    @include breakpoint-less(md) { padding: 28px 22px; }
+  }
+  .k-legal-section {
+    scroll-margin-top: 110px;
+    & + .k-legal-section { margin-top: 34px; padding-top: 34px; border-top: 1px solid rgba($logo-blue, 0.09); }
+    h2 {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin: 0 0 14px;
+      font-size: 1.35rem;
+      font-weight: 600;
+      line-height: 1.3;
+      @include breakpoint-less(md) { font-size: 1.18rem; }
+    }
+    p, li { color: $dark; font-size: 0.98rem; line-height: 1.75; }
+    p { margin: 0 0 12px; }
+    ul { margin: 0 0 14px; padding: 0; list-style: none; }
+    li {
+      position: relative;
+      padding-left: 22px;
+      & + li { margin-top: 6px; }
+      &::before {
+        content: '';
+        position: absolute;
+        left: 4px;
+        top: 0.72em;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: $gradient;
+      }
+    }
+    > :last-child { margin-bottom: 0; }
+  }
+  .k-legal-num {
+    flex: none;
+    background: $gradient;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-family: $font-family-secondary;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .k-legal-contact {
+    margin-top: 8px;
+    padding: 20px 22px;
+    border: 1px solid rgba($logo-blue, 0.12);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.6);
+    p {
+      display: flex;
+      gap: 10px;
+      margin: 0;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      & + p { margin-top: 8px; }
+    }
+    i { flex: none; color: $logo-blue; line-height: 1.6; }
+    a { color: $logo-blue; text-decoration: none; overflow-wrap: anywhere; &:hover { text-decoration: underline; } }
+  }
+  .k-legal-contact-name { margin-bottom: 10px !important; font-weight: 600; }
+  .k-legal-sep { margin: 0 8px; opacity: 0.5; }
+
+  .k-legal-also {
+    margin: 40px 0 0;
+    padding-top: 24px;
+    border-top: 1px solid rgba($logo-blue, 0.09);
+    color: $dark;
+    a {
+      color: $logo-blue;
+      font-weight: 600;
+      text-decoration: none;
+      i { display: inline-block; transition: transform 0.35s $lg-ease; }
+      &:hover i { transform: translateX(4px); }
+    }
+  }
+
+  // phones: keep the bottom bar's centred text clear of the column of floating WhatsApp / back-to-top buttons
+  .k-footer-bottom { @include breakpoint-less(md) { padding-bottom: 40px !important; .container { padding-inline: 72px; } } }
+
+  // footer: legal links in the bottom bar
+  .k-footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    a {
+      color: $dark;
+      text-decoration: none;
+      transition: color 0.25s ease;
+      &:hover, &.active { color: $logo-blue; }
+    }
+  }
+}

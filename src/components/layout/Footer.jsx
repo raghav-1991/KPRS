@@ -1,5 +1,5 @@
 import SmartLink from '@/components/ui/SmartLink';
-import { company, footerProducts, footerQuickLinks } from '@/data/kprs';
+import { company, footerLegalLinks, footerProducts, footerQuickLinks } from '@/data/kprs';
 
 /** Footer link list: links for built pages, inert labels for the rest. */
 function LinkList({ items }) {
@@ -94,13 +94,22 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="py-4 pb-lg-5">
+      <div className="py-4 pb-lg-5 k-footer-bottom">
         <div className="container">
           <div className="row g-2 align-items-center">
-            <div className="col-12 col-md-6 text-center text-md-start">
+            <div className="col-12 col-lg-4 text-center text-lg-start">
               <p className="mb-0">{company.copyright}</p>
             </div>
-            <div className="col-12 col-md-6 text-center text-md-end">
+            <div className="col-12 col-lg-4">
+              <ul className="k-footer-legal">
+                {footerLegalLinks.map((l) => (
+                  <li key={l.to}>
+                    <SmartLink href={l.to}>{l.label}</SmartLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="col-12 col-lg-4 text-center text-lg-end">
               <p className="mb-0">{company.name}</p>
             </div>
           </div>

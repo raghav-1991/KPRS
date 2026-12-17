@@ -16,12 +16,21 @@ const navigation = [
     ],
   },
   { label: 'Process', to: '/process' },
-  { label: 'Services', to: '/services' },
+  {
+    label: 'Services',
+    to: '/services',
+    children: [
+      { label: 'Maintenance Services', to: '/services/maintenance' },
+      { label: 'Repairs', to: '/services/repairs' },
+      { label: 'AMC (Annual Maintenance Contract)', to: '/services/amc' },
+    ],
+  },
   { label: 'Clients', to: '/clients' },
   {
     label: 'Gallery',
     children: [{ label: 'Product Gallery', to: '/gallery' }, { label: 'Events', to: '/events' }],
   },
+  { label: 'Projects', to: '/projects' },
   {
     label: 'Contact us',
     to: '/contact',

@@ -16,7 +16,8 @@
  * { ready, goTo(i), setPlaying(on), setHold(on), reset(), setAwake(on), dispose() }; ready resolves once the shaders are
  * compiled and the first frame is drawn. Options: canvas, view (element the canvas fills), leaders
  * (svg for the leader lines), labels (elements with data-step and data-anchor), product, logoSrc,
- * reducedMotion, onStep(i), onFail.
+ * reducedMotion, textEdge (returns the right edge of the hero text, page px, so the model keeps a fixed gap
+ * from it on wide layouts), onStep(i), onFail.
  */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -47,7 +48,7 @@ const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const mod = (x, n) => ((x % n) + n) % n;
 
-export function createTransformerScene({ canvas, view, leaders, labels = [], product = 'power', logoSrc, reducedMotion = false, onStep, onFail }) {
+export function createTransformerScene({ canvas, view, leaders, labels = [], product = 'power', logoSrc, reducedMotion = false, textEdge, onStep, onFail }) {
   const model = MODELS[product] || MODELS.power;
   const ex = model.explode;
   const side = model.yaw || 1;
@@ -302,9 +303,84 @@ export function createTransformerScene({ canvas, view, leaders, labels = [], pro
     const half = THREE.MathUtils.degToRad(camera.fov) / 2;
     const halfW = Math.atan(Math.tan(half) * camera.aspect);
     fitK = 1.06 / Math.sin(Math.min(half, halfW));
+    measure();
     labelState.forEach((l) => (l.w = -1));
     dirty = true;
     wake();
+  }
+
+  // ------------------------------------------------------------------ left alignment
+  // On wide layouts the view sits beside the hero copy: the model keeps TEXT_GAP px from the end of the
+  // text (textEdge) and every callout goes to the free space on its right. Measured once per size for
+  // each of the six step poses; between steps the offset eases along with the camera.
+  const TEXT_GAP = 50; // px between the hero text and the model
+  const ALIGN_PAD = 4; // the model never starts left of the view itself
+  const meshes = [];
+  root.traverse((o) => {
+    if (!o.isMesh || !o.geometry) return;
+    if (o.isInstancedMesh) o.computeBoundingBox(); // covers every instance (e.g. radiator fins)
+    else if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    meshes.push(o);
+  });
+  let alignLeft = false;
+  let shiftX = 0; // view offset in use
+  const stepShift = KEYS.map(() => 0); // view offset per step (px)
+  const stepRight = KEYS.map(() => 0); // right edge of the model per step (px, after the shift)
+  const corner = new THREE.Vector3();
+
+  // camera and parts for step position sv (shared by the render loop and the measurement)
+  function pose(sv, introV, sway) {
+    const p = frameAt(sv);
+    apply(p);
+    const yaw = side * p.yaw + sway + side * 0.55 * easeInOut(introV);
+    const r = radius + (exRadius - radius) * p.cover;
+    const d = fitK * r * p.zoom * (1 + 0.12 * easeInOut(introV));
+    target.set(0, lookY + (exLookY - lookY) * p.cover, 0);
+    camera.position.set(target.x + Math.sin(yaw) * Math.cos(p.pitch) * d, target.y + Math.sin(p.pitch) * d, target.z + Math.cos(yaw) * Math.cos(p.pitch) * d);
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+    root.updateMatrixWorld(true);
+  }
+
+  function setShift(x) {
+    if (Math.abs(x - shiftX) < 0.05) return;
+    shiftX = x;
+    camera.setViewOffset(viewW, viewH, shiftX, 0, viewW, viewH);
+  }
+
+  function measure() {
+    camera.clearViewOffset();
+    shiftX = 0;
+    stepShift.fill(0);
+    alignLeft = !!window.matchMedia?.('(min-width: 768px)').matches;
+    if (!alignLeft) return;
+    const edge = textEdge?.();
+    const goal = Math.max(ALIGN_PAD, edge ? edge + TEXT_GAP - view.getBoundingClientRect().left : ALIGN_PAD);
+    KEYS.forEach((_, k) => {
+      pose(k, 0, 0);
+      let lo = Infinity;
+      let hi = -Infinity;
+      for (const m of meshes) {
+        const b = m.isInstancedMesh ? m.boundingBox : m.geometry.boundingBox;
+        for (let c = 0; c < 8; c += 1) {
+          corner.set(c & 1 ? b.max.x : b.min.x, c & 2 ? b.max.y : b.min.y, c & 4 ? b.max.z : b.min.z).applyMatrix4(m.matrixWorld).project(camera);
+          const x = (corner.x * 0.5 + 0.5) * viewW;
+          if (x < lo) lo = x;
+          if (x > hi) hi = x;
+        }
+      }
+      stepShift[k] = lo - goal;
+      stepRight[k] = hi - stepShift[k];
+    });
+    setShift(stepShift[0]);
+  }
+
+  // view offset for step position sv: eases between the steps exactly like the camera (frameAt)
+  function shiftAt(sv) {
+    const n = KEYS.length;
+    const i = mod(Math.floor(sv), n);
+    const t = easeInOut(clamp01((sv - Math.floor(sv) - 0.1) / 0.8));
+    return stepShift[i] + (stepShift[(i + 1) % n] - stepShift[i]) * t;
   }
 
   // ------------------------------------------------------------------ callouts
@@ -333,7 +409,7 @@ export function createTransformerScene({ canvas, view, leaders, labels = [], pro
       if (!on) return;
       l.anchor.getWorldPosition(v).project(camera);
       const a = { x: (v.x * 0.5 + 0.5) * viewW, y: (0.5 - v.y * 0.5) * viewH };
-      live.push({ i, a, right: a.x > viewW * 0.5, ly: Math.max(22, a.y - 46) });
+      live.push({ i, a, right: alignLeft || a.x > viewW * 0.5, ly: Math.max(22, a.y - 46) });
     });
     // keep the tags on each side from overlapping
     for (const right of [true, false]) {
@@ -342,7 +418,8 @@ export function createTransformerScene({ canvas, view, leaders, labels = [], pro
     }
     for (const { i, a, right, ly } of live) {
       const w = labelState[i].w;
-      const elbow = right ? Math.min(viewW - 16, a.x + 64) : Math.max(16, a.x - 64);
+      const reach = alignLeft ? Math.max(a.x + 64, stepRight[step] + 28) : a.x + 64; // clear of the model
+      const elbow = right ? Math.min(viewW - 16, reach) : Math.max(16, a.x - 64);
       const x = right ? Math.min(elbow + 8, viewW - w - 6) : Math.max(6, elbow - 8 - w);
       labelState[i].el.style.transform = `translate(${x.toFixed(1)}px, ${(ly - 12).toFixed(1)}px)`;
       lines[i].poly.setAttribute('points', `${a.x.toFixed(1)},${a.y.toFixed(1)} ${(a.x + (elbow - a.x) * 0.45).toFixed(1)},${ly.toFixed(1)} ${elbow.toFixed(1)},${ly.toFixed(1)}`);
@@ -358,17 +435,8 @@ export function createTransformerScene({ canvas, view, leaders, labels = [], pro
   let lastStep = -1;
 
   function render() {
-    const p = frameAt(s);
-    apply(p);
-    const sway = reducedMotion ? 0 : 0.045 * Math.sin(clock * 0.45);
-    const yaw = side * p.yaw + sway + side * 0.55 * easeInOut(intro);
-    const r = radius + (exRadius - radius) * p.cover;
-    const d = fitK * r * p.zoom * (1 + 0.12 * easeInOut(intro));
-    target.set(0, lookY + (exLookY - lookY) * p.cover, 0);
-    camera.position.set(target.x + Math.sin(yaw) * Math.cos(p.pitch) * d, target.y + Math.sin(p.pitch) * d, target.z + Math.cos(yaw) * Math.cos(p.pitch) * d);
-    camera.lookAt(target);
-    camera.updateMatrixWorld();
-    root.updateMatrixWorld(true);
+    pose(s, intro, reducedMotion ? 0 : 0.045 * Math.sin(clock * 0.45));
+    if (alignLeft) setShift(shiftAt(s));
     renderer.render(scene, camera);
     placeLabels(s);
     const step = mod(Math.round(s), KEYS.length);
@@ -449,9 +517,7 @@ export function createTransformerScene({ canvas, view, leaders, labels = [], pro
   const ro = new ResizeObserver(() => fit());
   ro.observe(view);
   document.fonts?.ready.then(() => {
-    labelState.forEach((l) => (l.w = -1));
-    dirty = true;
-    wake();
+    if (!disposed) fit(); // the text edge and the callout widths depend on the web fonts
   });
 
   const onLost = (ev) => {

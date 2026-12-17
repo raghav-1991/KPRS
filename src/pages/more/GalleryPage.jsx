@@ -2,14 +2,14 @@ import { useMemo, useState } from 'react';
 import GlassPage from '@/components/layout/GlassPage';
 import { CtaBand, SectionHead } from '@/components/page';
 import { LightboxGallery } from '@/components/page/more';
-import { FilterTabs, SpotlightCard } from '@/components/effects';
+import { FilterTabs } from '@/components/effects';
 import PhotoWheel from '@/components/ui/PhotoWheel';
 import { useLightbox } from '@/components/ui/Lightbox';
 import { galleryPage as gp, galleryWheel } from '@/data/morePages';
 
 const LABELS = { Projects: 'Projects', Products: 'Products', Works: 'Shop Floor' };
 
-// Images from https://kprs.in/gallery.php
+// Images from https://kprs.in/gallery.php (the featured projects have their own page: ProjectsPage)
 export default function GalleryPage() {
   const [group, setGroup] = useState('All');
   const lightbox = useLightbox();
@@ -26,35 +26,6 @@ export default function GalleryPage() {
     <GlassPage>
       {/* page title for search engines and screen readers (no visible hero) */}
       <h1 className="visually-hidden">Product Gallery</h1>
-
-      {/* Featured projects */}
-      <section className="section-lg pb-0">
-        <div className="container">
-          <SectionHead title="Recent Projects" highlight={['Projects']} center />
-          <div className="k-projects">
-            {gp.projects.map((p, i) => (
-              <div className="row g-4 align-items-stretch k-project-row" key={p.name} data-cue="slideInUp">
-                <div className="col-12 col-lg-4">
-                  <SpotlightCard className="k-project-card">
-                    <span className="k-project-num">{String(i + 1).padStart(2, '0')}</span>
-                    <h3>
-                      <small>Project</small>
-                      {p.name}
-                    </h3>
-                    <span className="k-tag k-tag-feature">{p.rating}</span>
-                    <span className="k-project-count">
-                      <i className="bi bi-images"></i> {p.items.length} photos
-                    </span>
-                  </SpotlightCard>
-                </div>
-                <div className="col-12 col-lg-8">
-                  <LightboxGallery items={p.items} className={`is-project is-${p.items.length}`} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       <section className="section-lg">
         <div className="container">

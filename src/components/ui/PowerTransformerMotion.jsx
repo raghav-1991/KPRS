@@ -120,6 +120,20 @@ export const PRODUCT_3D = {
   },
 };
 
+// right edge (page px) of the hero text next to the 3D view: title lines, lead text and buttons
+function heroTextEdge(view) {
+  const copy = view.closest('.k-pth')?.querySelector('.k-pth-copy');
+  if (!copy) return null;
+  let right = 0;
+  const range = document.createRange();
+  copy.querySelectorAll('.k-pth-line, .k-page-lead').forEach((el) => {
+    range.selectNodeContents(el); // the text itself, not the width of its box
+    for (const r of range.getClientRects()) right = Math.max(right, r.right);
+  });
+  copy.querySelectorAll('.k-page-actions > *').forEach((el) => (right = Math.max(right, el.getBoundingClientRect().right)));
+  return right || null;
+}
+
 /**
  * The 3D assembly view on its own: model, callouts and the step caption (with step ticks and
  * play / pause unless compact). Used by the product heroes and the home hero slider.
@@ -190,6 +204,7 @@ export function TransformerAssembly({ product = 'power', active = true, compact 
             product,
             logoSrc: logo,
             reducedMotion: reduced,
+            textEdge: () => heroTextEdge(view),
             onStep: (i) => !disposed && setStep(i),
             onFail: fail,
           });

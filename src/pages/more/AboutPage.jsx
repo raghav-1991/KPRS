@@ -3,7 +3,6 @@ import GlassPage from '@/components/layout/GlassPage';
 import { CtaBand, SectionHead } from '@/components/page';
 import { FeatureTiles, StatTiles } from '@/components/page/more';
 import { BorderBeam, Marquee, SpotlightCard } from '@/components/effects';
-import { ScrollRevealText } from '@/components/effects/inner';
 import { LiquidGlassButton, NumberRoll, useContainerScroll } from '@/components/effects/about';
 import leadershipPhoto from '@/assets/images/kprs/about-leadership.webp'; // 960×1200 portrait crop, 120 KB
 import { aboutPage as a } from '@/data/morePages';
@@ -45,14 +44,6 @@ export default function AboutPage() {
                   {p}
                 </p>
               ))}
-              <div className="k-chip-row" data-cues="fadeIn">
-                {a.badges.map((b) => (
-                  <span className="k-chip" key={b}>
-                    <i className="bi bi-patch-check-fill"></i>
-                    {b}
-                  </span>
-                ))}
-              </div>
             </div>
           </div>
           <p className="k-about-belief" data-cue="fadeIn">
@@ -145,7 +136,9 @@ export default function AboutPage() {
               <div className="col-12 col-lg-8">
                 <SectionHead title={a.leadership.title} highlight={['Trust']} className="mb-3" />
                 {a.leadership.text.map((p) => (
-                  <ScrollRevealText text={p} className="k-lead k-quote-text" key={p.slice(0, 24)} />
+                  <p className="k-lead k-quote-text" key={p.slice(0, 24)}>
+                    {p}
+                  </p>
                 ))}
               </div>
             </div>
