@@ -17,12 +17,15 @@ $pm-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
 .k-pmap {
   // ---------- map ----------
+  .k-pmap-stage { position: relative; }
+  .k-pmap-layer { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
+  .k-pmap-layer .k-pmap-dot, .k-pmap-layer .k-pmap-inset { pointer-events: auto; }
   .k-pmap-map {
     position: relative;
     // soft edges: the crop fades into the page on all four sides
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent, #000 11%, #000 89%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(180deg, transparent, #000 6%, #000 94%, transparent);
     -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent, #000 11%, #000 89%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(180deg, transparent, #000 6%, #000 94%, transparent);
     mask-composite: intersect;
   }
   .k-pmap-svg {
@@ -71,12 +74,35 @@ $pm-ease: cubic-bezier(0.16, 1, 0.3, 1);
     filter: drop-shadow(0 0 4px rgba(248, 60, 5, 0.8));
   }
   .k-pmap-halo { pointer-events: none; }
-  .k-pmap-leader {
-    fill: none;
-    stroke: rgba(4, 73, 169, 0.45);
-    stroke-width: 1.2;
-    stroke-dasharray: 1;
-    animation: k-pmap-draw 0.6s $pm-ease both;
+  // magnifier: Karnataka area on the world map + lines to the inset
+  .k-pmap-zoom {
+    rect { fill: rgba(4, 73, 169, 0.08); stroke: $pm-blue; stroke-width: 1; }
+    line { stroke: rgba(4, 73, 169, 0.45); stroke-width: 0.8; stroke-dasharray: 3 3; }
+  }
+  // zoomed Karnataka inset (big, so the Indian sites read clearly)
+  .k-pmap-inset {
+    position: absolute;
+    z-index: 2;
+    border: 1px solid rgba(4, 73, 169, 0.35);
+    border-radius: 14px;
+    background: linear-gradient(160deg, #f8fbff, #eef4fc);
+    box-shadow: 0 18px 40px -18px rgba(10, 26, 51, 0.45), inset 0 0 0 4px rgba(255, 255, 255, 0.7);
+    > svg { border-radius: 14px; overflow: hidden; }
+    .k-pmap-dot { z-index: 3; }
+  }
+  .k-pmap-inset-cap {
+    position: absolute;
+    right: 10px;
+    bottom: 8px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.85);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $pm-blue;
+    pointer-events: none;
   }
 
   &.is-in .k-pmap-arc-base { animation: k-pmap-draw 1.4s $pm-ease both; animation-delay: calc(0.5s + var(--i) * 0.12s); }
@@ -123,7 +149,7 @@ $pm-ease: cubic-bezier(0.16, 1, 0.3, 1);
   }
   .is-client .k-pmap-ping, .is-hq .k-pmap-ping { color: $pm-blue; }
 
-  // info card of the active site (anchored in the Arabian Sea; a leader line joins it to the dot)
+  // info card of the active site (bottom-left corner of the map)
   .k-pmap-label {
     position: absolute;
     z-index: 3;
@@ -138,7 +164,9 @@ $pm-ease: cubic-bezier(0.16, 1, 0.3, 1);
     box-shadow: 0 14px 30px -14px rgba(10, 26, 51, 0.4);
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
-    transform: translateY(-50%);
+    left: 3%;
+    bottom: 8%;
+    width: min(26%, 280px);
     pointer-events: none;
     &.is-client, &.is-hq { border-left-color: $pm-blue; }
     small { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #8a929c; }
@@ -221,7 +249,7 @@ $pm-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
 
   @include breakpoint-less(md) {
-    .k-pmap-label, .k-pmap-leader { display: none; } // phones: the list carries the details
+    .k-pmap-label, .k-pmap-inset, .k-pmap-zoom { display: none; } // phones: the list carries the details
     // smaller dots so the Karnataka cluster stays readable on a narrow map
     .k-pmap-dot { width: 8px; height: 8px; border-width: 1.5px; }
     .k-pmap-dot.is-hq { width: 12px; height: 12px; border-width: 2px; box-shadow: 0 0 0 3px rgba(4, 73, 169, 0.18); }
