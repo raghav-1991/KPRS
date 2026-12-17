@@ -6,7 +6,6 @@ import heroTransformerSm from '@/assets/images/kprs/hero-transformer-1280.webp';
 import productPower from '@/assets/images/kprs/product-power.webp';
 import gallery25mva from '@/assets/images/kprs/power-gallery-25mva.webp';
 import gallery2 from '@/assets/images/kprs/power-gallery-2.webp';
-import gallery4 from '@/assets/images/kprs/power-gallery-4.webp';
 
 // Page banners: large + small (phones) versions
 export const banners = {
@@ -70,7 +69,6 @@ export const powerTransformer = {
     { src: productPower, alt: 'Power Transformer' },
     { src: gallery25mva, alt: '25 MVA Power Transformer' },
     { src: gallery2, alt: 'Power Transformer' },
-    { src: gallery4, alt: 'Power Transformer' },
   ],
 };
 

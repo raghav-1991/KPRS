@@ -217,6 +217,7 @@ export default function HomeHero() {
   const [active, setActive] = useState(0);
   const [prev, setPrev] = useState(-1);
   const [paused, setPaused] = useState(false);
+  const [offscreen, setOffscreen] = useState(false); // slides (and their counters) stop once scrolled past
   const [initial, setInitial] = useState(true); // first slide on first load: show the photo at once (fast LCP)
   const stageRef = useRef(null);
   const activeRef = useRef(0);
@@ -234,6 +235,16 @@ export default function HomeHero() {
     },
     [count],
   );
+
+  // Pause the slideshow while the hero is off screen: otherwise every slide change (and its
+  // count-up numbers) keeps re-rendering the hero while the visitor scrolls the rest of the page.
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver(([entry]) => setOffscreen(!entry.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // The previous slide stays underneath until the new background has inked in.
   useEffect(() => {
@@ -311,7 +322,7 @@ export default function HomeHero() {
     <section className="k-hero">
       <div
         ref={stageRef}
-        className={`k-hero-stage${paused ? ' is-paused' : ''}${initial ? ' is-initial' : ''}`}
+        className={`k-hero-stage${paused || offscreen ? ' is-paused' : ''}${initial ? ' is-initial' : ''}`}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         aria-roledescription="carousel"

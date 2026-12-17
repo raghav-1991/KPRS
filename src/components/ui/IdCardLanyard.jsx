@@ -259,17 +259,26 @@ export default function IdCardLanyard({
       ctx.restore();
     };
 
+    // card position, kept here so the loop never reads layout back from the DOM
+    let cardW = 0;
+    let cardX = 0;
+    let cardY = 0;
     const placeCard = () => {
       const last = pts[NUM - 1];
       const prev = pts[NUM - 2];
       const ang = Math.atan2(last.y - prev.y, last.x - prev.x) - Math.PI / 2;
-      // the card box takes the scaled size (so the grab area matches); its content is scaled from 236×460
-      card.style.width = `${CARD_W * k}px`;
-      card.style.height = `${CARD_H * k}px`;
-      card.style.left = `${last.x - (CARD_W * k) / 2}px`;
-      card.style.top = `${last.y}px`;
-      card.style.transform = `rotate(${ang}rad)`;
-      scaler.style.transform = k !== 1 ? `scale(${k})` : '';
+      // the card box takes the scaled size (so the grab area matches); its content is scaled from 236×460.
+      // Size only changes on resize; position + angle go in one GPU transform (no layout per frame).
+      const cw = CARD_W * k;
+      if (cw !== cardW) {
+        cardW = cw;
+        card.style.width = `${cw}px`;
+        card.style.height = `${CARD_H * k}px`;
+        scaler.style.transform = k !== 1 ? `scale(${k})` : '';
+      }
+      cardX = last.x - cw / 2;
+      cardY = last.y;
+      card.style.transform = `translate3d(${cardX.toFixed(2)}px, ${cardY.toFixed(2)}px, 0) rotate(${ang.toFixed(4)}rad)`;
     };
 
     const tilt = () => {
@@ -277,14 +286,14 @@ export default function IdCardLanyard({
       const hovering = !dragging && mouse.x > -1000;
       const cw = CARD_W * k;
       const ch = CARD_H * k;
-      const cx = card.offsetLeft + cw / 2;
-      const cy = card.offsetTop + ch / 2;
+      const cx = cardX + cw / 2;
+      const cy = cardY + ch / 2;
       const inside = hovering && Math.abs(mouse.x - cx) < cw * 0.75 && Math.abs(mouse.y - cy) < ch * 0.6;
       if (inside) {
         tiltT.y = Math.max(-1, Math.min(1, (mouse.x - cx) / (cw / 2))) * MAX_TILT;
         tiltT.x = -Math.max(-1, Math.min(1, (mouse.y - cy) / (ch / 2))) * MAX_TILT;
         card.style.setProperty('--mx', `${Math.max(0, Math.min(100, ((mouse.x - (cx - cw / 2)) / cw) * 100))}%`);
-        card.style.setProperty('--my', `${Math.max(0, Math.min(100, ((mouse.y - card.offsetTop) / ch) * 100))}%`);
+        card.style.setProperty('--my', `${Math.max(0, Math.min(100, ((mouse.y - cardY) / ch) * 100))}%`);
         card.classList.add('idcl-hovering');
       } else {
         tiltT.x = 0;
@@ -299,14 +308,26 @@ export default function IdCardLanyard({
     let raf = 0;
     let visible = false;
     let swung = false;
+    // The loop sleeps once the card hangs still (no swing, flip or tilt left) and wakes on
+    // pointer activity, so a resting card costs nothing while the page scrolls.
+    let still = 0;
     const loop = () => {
       step();
       drawRope();
       placeCard();
       tilt();
-      raf = requestAnimationFrame(loop);
+      let motion = 0;
+      for (const p of pts) motion = Math.max(motion, Math.abs(p.x - p.oldx) + Math.abs(p.y - p.oldy));
+      const busy =
+        dragging ||
+        motion > 0.02 ||
+        Math.abs(flipTarget - flipCur) > 0.1 ||
+        Math.abs(tiltT.x - tiltC.x) + Math.abs(tiltT.y - tiltC.y) > 0.02;
+      still = busy ? 0 : still + 1;
+      raf = still > 30 ? 0 : requestAnimationFrame(loop);
     };
     function wake() {
+      still = 0;
       if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop);
     }
     const sleep = () => {
@@ -335,6 +356,8 @@ export default function IdCardLanyard({
     };
     const onMove = (e) => {
       mouse = scenePos(e);
+      // hover tilt: wake while the pointer is over this card's stage (or just left the card)
+      if (dragging || (mouse.x >= 0 && mouse.x <= W && mouse.y >= 0 && mouse.y <= Hs) || card.classList.contains('idcl-hovering')) wake();
       if (!dragging) return;
       const p = clamp({ x: mouse.x - grab.x, y: mouse.y - grab.y }, true);
       vel.x = p.x - lastPointer.x;
@@ -357,7 +380,10 @@ export default function IdCardLanyard({
       last.oldy = last.y - vel.y;
     };
     const onOut = (e) => {
-      if (e.relatedTarget === null) mouse = { x: -9999, y: -9999 };
+      if (e.relatedTarget === null) {
+        mouse = { x: -9999, y: -9999 };
+        wake();
+      }
     };
     const onVis = () => (document.hidden ? sleep() : wake());
 

@@ -51,8 +51,7 @@ export default function HomeServices() {
                 role={s.card?.role}
                 summary={s.card?.summary}
                 pillars={s.card?.pillars}
-                photo={s.card?.photo || s.photo || s.image}
-                photoPosition={s.card?.photoPosition || s.photoPosition}
+                photo={s.image}
                 photoAlt={s.title}
                 details={[
                   { label: 'Service No', value: s.card?.code },

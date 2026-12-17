@@ -153,19 +153,9 @@ export function useHeroFx() {
   useEffect(() => {
     const el = ref.current;
     if (!el || reducedMotion()) return undefined;
-    const desktop = window.matchMedia('(min-width: 992px)').matches;
     const cleanups = [];
 
-    if (desktop) {
-      cleanups.push(
-        onScrollFrame(() => {
-          const h = el.offsetHeight || 1;
-          const y = Math.min(window.scrollY, h);
-          el.style.setProperty('--hero-y', `${(y * 0.35).toFixed(1)}px`);
-          el.style.setProperty('--hero-p', (y / h).toFixed(3));
-        }),
-      );
-    }
+    // (scroll parallax is CSS now: scroll-driven animations in _inner-fx.scss)
     if (finePointer()) {
       const move = (e) => {
         const r = el.getBoundingClientRect();

@@ -3,7 +3,7 @@ import GlassPage from '@/components/layout/GlassPage';
 import { CtaBand, SectionHead } from '@/components/page';
 import { FeatureTiles, StatTiles } from '@/components/page/more';
 import { BorderBeam, Marquee, SpotlightCard } from '@/components/effects';
-import { LiquidGlassButton, NumberRoll, useContainerScroll } from '@/components/effects/about';
+import { LiquidGlassButton, NumberRoll } from '@/components/effects/about';
 import leadershipPhoto from '@/assets/images/kprs/about-leadership.webp'; // 960×1200 portrait crop, 120 KB
 import { aboutPage as a } from '@/data/morePages';
 import { clients } from '@/data/kprs';
@@ -11,8 +11,16 @@ import { clients } from '@/data/kprs';
 // Content from the KPRS company profile (KPRS INTRO - 2.pdf); quality policy from https://kprs.in/about.php
 // Effects (21st.dev, adapted to the glass theme): container scroll + parallax photo, number roll stats,
 // spotlight cards, orbiting values, liquid glass button, client logo marquee – see components/effects/about.jsx
+/** Photo strip at the top of a card (free stock photos in public/images). */
+function CardPhoto({ src }) {
+  return (
+    <span className="k-card-media">
+      <img src={src} alt="" width="960" height="600" loading="lazy" />
+    </span>
+  );
+}
+
 export default function AboutPage() {
-  const stackRef = useContainerScroll();
   const half = Math.ceil(clients.length / 2);
   return (
     <GlassPage>
@@ -24,7 +32,7 @@ export default function AboutPage() {
         <div className="container">
           <div className="row g-5 align-items-center">
             <div className="col-12 col-lg-6 order-lg-2" data-cue="slideInRight">
-              <div className="k-about-stack" ref={stackRef}>
+              <div className="k-about-stack">
                 <div className="k-media-frame">
                   <img src={a.sideImage} alt={a.sideImageAlt} width="1200" height="780" style={{ aspectRatio: a.sideImageRatio }} />
                   <BorderBeam />
@@ -97,13 +105,16 @@ export default function AboutPage() {
           <SectionHead title="Why Choose Kiran Power?" highlight={['Kiran', 'Power?']} text={a.whyIntro} center />
           <div className="k-why-grid" data-cues="slideInUp">
             {a.why.map((w, i) => (
-              <SpotlightCard className="k-bento-item k-why-item" key={w.title}>
+              <SpotlightCard className="k-bento-item k-why-item has-media" key={w.title}>
                 <span className="k-bento-num">{String(i + 1).padStart(2, '0')}</span>
-                <span className={`k-icon-badge ${i % 3 === 1 ? 'is-orange' : ''}`}>
-                  <i className={`bi ${w.icon}`}></i>
+                <CardPhoto src={w.image} />
+                <span className="k-card-body">
+                  <span className={`k-icon-badge ${i % 3 === 1 ? 'is-orange' : ''}`}>
+                    <i className={`bi ${w.icon}`}></i>
+                  </span>
+                  <h3>{w.title}</h3>
+                  <p>{w.text}</p>
                 </span>
-                <h3>{w.title}</h3>
-                <p>{w.text}</p>
               </SpotlightCard>
             ))}
           </div>
@@ -208,13 +219,16 @@ export default function AboutPage() {
             <h3 className="k-sub-title text-center">Our Quality Policy</h3>
             <div className="k-bento" data-cues="slideInUp">
               {a.qualityPolicy.map((q, i) => (
-                <SpotlightCard className={`k-bento-item k-bento-${i}`} key={q.title}>
+                <SpotlightCard className={`k-bento-item k-bento-${i} has-media`} key={q.title}>
                   <span className="k-bento-num">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="k-icon-badge">
-                    <i className={`bi ${q.icon}`}></i>
+                  <CardPhoto src={q.image} />
+                  <span className="k-card-body">
+                    <span className="k-icon-badge">
+                      <i className={`bi ${q.icon}`}></i>
+                    </span>
+                    <h3>{q.title}</h3>
+                    <p>{q.text}</p>
                   </span>
-                  <h3>{q.title}</h3>
-                  <p>{q.text}</p>
                 </SpotlightCard>
               ))}
             </div>

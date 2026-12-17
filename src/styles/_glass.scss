@@ -19,14 +19,21 @@ $glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     background: rgba(255, 255, 255, 0.9);
   }
+  // Phones: a live blur behind every panel is the main cause of scroll stutter, so use a
+  // near-opaque surface instead (looks almost the same on this pale background)
+  @media (max-width: 767.98px) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.82) 100%);
+  }
 }
 
 // ---------- Light backdrop that the glass frosts over (home page only) ----------
 // Soft blue-white base + faint blueprint grid + a few brand-colour light patches.
 // The grid lines look crisp on the page and blurred behind every glass surface,
 // which is what makes the frosted effect readable on a light design.
-@keyframes k-glass-drift-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(6vw, 5vh, 0) scale(1.1); } }
-@keyframes k-glass-drift-b { from { transform: translate3d(0, 0, 0) scale(1.05); } to { transform: translate3d(-6vw, -4vh, 0) scale(0.95); } }
+// The patches stay still: a drifting background behind ~30 kinds of frosted (backdrop-filter) surfaces made
+// the browser re-blur every panel on every frame, which caused stutter ("shaking") while scrolling.
 
 .k-glass-bg {
   position: fixed;
@@ -49,7 +56,6 @@ $glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
 .k-glass-blob {
   position: absolute;
   border-radius: 50%;
-  will-change: transform;
 }
 .k-glass-blob-1 {
   top: -8vh;
@@ -57,7 +63,6 @@ $glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
   width: 42vw;
   height: 42vw;
   background: radial-gradient(circle, rgba($logo-blue, 0.28) 0%, rgba($logo-blue, 0) 68%);
-  animation: k-glass-drift-a 32s ease-in-out infinite alternate;
 }
 .k-glass-blob-2 {
   top: 28vh;
@@ -65,7 +70,6 @@ $glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
   width: 38vw;
   height: 38vw;
   background: radial-gradient(circle, rgba($logo-orange, 0.18) 0%, rgba($logo-orange, 0) 68%);
-  animation: k-glass-drift-b 38s ease-in-out infinite alternate;
 }
 .k-glass-blob-3 {
   bottom: -12vh;
@@ -73,16 +77,12 @@ $glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
   width: 46vw;
   height: 46vw;
   background: radial-gradient(circle, rgba($logo-blue-light, 0.26) 0%, rgba($logo-blue-light, 0) 68%);
-  animation: k-glass-drift-b 44s ease-in-out infinite alternate;
 }
 @media (max-width: 767.98px) {
   .k-glass-blob-1 { width: 90vw; height: 90vw; }
   .k-glass-blob-2 { width: 80vw; height: 80vw; }
   .k-glass-blob-3 { width: 95vw; height: 95vw; }
   .k-glass-grid { background-size: 40px 40px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .k-glass-blob { animation: none; }
 }
 
 $home-text: #111111; // black body text on the home page (was grey)

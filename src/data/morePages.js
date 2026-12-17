@@ -107,31 +107,37 @@ export const aboutPage = {
     {
       icon: 'bi-hourglass-split',
       title: 'Experience Since 1992',
+      image: '/images/why-experience.webp', // Pexels 37668423
       text: 'More than three decades of experience in the transformer manufacturing industry, backed by strong leadership and customer relationships.',
     },
     {
       icon: 'bi-patch-check',
       title: 'Quality Commitment',
+      image: '/images/why-quality.webp', // Pexels 36003961
       text: 'A strong focus on quality throughout manufacturing, inspection and delivery, supported by our quality management credentials.',
     },
     {
       icon: 'bi-rulers',
       title: 'Custom-Built Solutions',
+      image: '/images/why-custom.webp', // Pexels 38908429
       text: 'Transformers designed and manufactured to suit individual customer specifications, technical requirements and project applications.',
     },
     {
       icon: 'bi-bar-chart-steps',
       title: 'Wide Manufacturing Capability',
+      image: '/images/why-capability.webp', // Pexels 28912007
       text: 'Distribution and Power Transformers from 63 kVA to 50 MVA and up to 220 kV class.',
     },
     {
       icon: 'bi-calendar-check',
       title: 'Timely Delivery',
+      image: '/images/why-delivery.webp', // Pexels 40906554
       text: 'We understand the importance of project schedules and work towards delivering products within agreed timelines.',
     },
     {
       icon: 'bi-tools',
       title: 'Servicing and Technical Support',
+      image: '/images/why-support.webp', // Pexels 33915172
       text: 'Our commitment does not end with product delivery. We provide servicing and technical support to help customers address their transformer-related requirements.',
     },
   ],
@@ -171,16 +177,16 @@ export const aboutPage = {
   qualityPolicy: [
     {
       icon: 'bi-clipboard-check',
-      title: 'Customer requirements',
+      title: 'Customer requirements', image: '/images/quality-requirements.webp' /* Pexels 7793988 */,
       text: 'Understand and meet the stated and implied requirements of every customer.',
     },
-    { icon: 'bi-emoji-smile', title: 'Customer satisfaction', text: 'Make customer satisfaction the measure of everything we do.' },
-    { icon: 'bi-sliders', title: 'Process control', text: 'Control each manufacturing process with stage inspections and records.' },
-    { icon: 'bi-truck', title: 'On-time delivery', text: 'Deliver products and services to the agreed schedule.' },
-    { icon: 'bi-graph-up-arrow', title: 'Continual improvement', text: 'Keep improving our products, processes and quality system.' },
-    { icon: 'bi-people', title: 'Teamwork', text: 'Work together across design, production, testing and service.' },
-    { icon: 'bi-globe2', title: 'Standards compliance', text: 'Comply with the relevant national and international standards.' },
-    { icon: 'bi-patch-check', title: 'ISO requirements', text: 'Maintain an effective quality management system in line with ISO.' },
+    { icon: 'bi-emoji-smile', title: 'Customer satisfaction', image: '/images/quality-satisfaction.webp' /* Pexels 8961125 */, text: 'Make customer satisfaction the measure of everything we do.' },
+    { icon: 'bi-sliders', title: 'Process control', image: '/images/quality-process.webp' /* Pexels 35072831 */, text: 'Control each manufacturing process with stage inspections and records.' },
+    { icon: 'bi-truck', title: 'On-time delivery', image: '/images/quality-delivery.webp' /* Pexels 5961982 */, text: 'Deliver products and services to the agreed schedule.' },
+    { icon: 'bi-graph-up-arrow', title: 'Continual improvement', image: '/images/quality-improvement.webp' /* Pexels 32845692 */, text: 'Keep improving our products, processes and quality system.' },
+    { icon: 'bi-people', title: 'Teamwork', image: '/images/quality-teamwork.webp' /* Pexels 15947456 */, text: 'Work together across design, production, testing and service.' },
+    { icon: 'bi-globe2', title: 'Standards compliance', image: '/images/quality-standards.webp' /* Pexels 4398314 */, text: 'Comply with the relevant national and international standards.' },
+    { icon: 'bi-patch-check', title: 'ISO requirements', image: '/images/quality-iso.webp' /* Pexels 1216589 */, text: 'Maintain an effective quality management system in line with ISO.' },
   ],
 };
 
@@ -203,25 +209,25 @@ export const infrastructurePage = {
       icon: 'bi-pencil-square',
       title: 'Design & engineering',
       text: 'An in-house design team for HV transformers, using our own software for transformer design.',
-      image: kp('infrastructure/office-design.webp'),
+      image: '/images/infra-design.webp', // Pexels 19895882
     },
     {
       icon: 'bi-diagram-3',
       title: 'Resource planning',
       text: 'Software-based planning for enquiries, orders, purchasing, inventory and sales reporting.',
-      image: kp('infrastructure/office-planning.webp'),
+      image: '/images/infra-planning.webp', // Pexels 12902905
     },
     {
       icon: 'bi-gear-wide-connected',
       title: 'In-house production',
       text: 'Assemblies and sub-assemblies are made in-house with stage inspections, by a cross-trained team.',
-      image: kp('infrastructure/shop-floor-5.webp'),
+      image: '/images/infra-production.webp', // Pexels 2760241
     },
     {
       icon: 'bi-grid-1x2',
       title: 'Flexible manufacturing',
       text: 'A flexible manufacturing layout that makes the best use of shop-floor space.',
-      image: processTesting,
+      image: '/images/infra-manufacturing.webp', // Pexels 29224626
     },
   ],
   // Facility photos (lightbox gallery)
@@ -534,24 +540,6 @@ export const homeGallery = [
   hg('IMG_9148_opt.jpg', 'IMG_9148.jpg', 'KPRS Transformer'),
 ];
 
-// Gallery page "glimpse" wheel – 12 real KPRS photos (sites, products, shop floor), shown as squares.
-// full = the larger copy opened in the lightbox (same files as the gallery grid's popups)
-const gw = (file, alt, full = file) => ({ src: kp(`gallery/${file}`), full: kp(`gallery/${full}`), alt, title: alt });
-export const galleryWheel = [
-  gw('kprs-site-1.webp', 'KPRS power transformer installed on site'),
-  gw('super-chepe1.jpg', 'KPRS 12.75 MVA, 33 kV transformer at Super Chepe, Nepal', 'thumb/super-chepe1.jpg'),
-  gw('Furnace Duty Transformer1 (7).jpg', 'KPRS furnace duty transformer'),
-  gw('thumb/20.jpg', 'Transformer work on the KPRS shop floor', '20.jpg'),
-  gw('som-power1.jpg', 'KPRS 6.3 MVA, 33 kV transformer at SomPower Bocado, Somaliland', 'thumb/som-power1.jpg'),
-  gw('kprs-power-factory-1.webp', 'KPRS power transformer ready at the factory'),
-  gw('Distribution Transformer1.jpg', 'KPRS distribution transformer'),
-  gw('thumb/13.jpg', 'Transformer assembly at the KPRS factory', '13.jpg'),
-  gw('ugar-sugar1.jpg', 'KPRS 2.5 MVA transformer at Ugar Sugar Works', 'thumb/ugar-sugar1.jpg'),
-  gw('IMG_9148.jpg', 'KPRS transformer'),
-  gw('kprs-site-3.webp', 'KPRS power transformer at a substation'),
-  gw('thumb/31.jpg', 'Transformer work on the KPRS shop floor', '31.jpg'),
-];
-
 // ------------------------------------------------------------------ Events (events.php)
 export const eventsPage = {
   intro: 'Exhibitions, celebrations and milestones from life at KPRS.',
@@ -561,8 +549,8 @@ export const eventsPage = {
       title: 'Industrial Visit by Students',
       tag: 'Industrial Visit',
       text: 'Engineering students visited the KPRS factory in Bommasandra for an industrial visit – a guided tour of the shop floor, the manufacturing and testing areas, and an interaction with our team.',
-      // all 10 photos from the Events folders; first two show large
-      images: [4, 5, 1, 2, 3, 6, 9, 7, 8, 10].map((n) => kp(`gallery/visit-2026-${n}.webp`)),
+      // two large photos
+      images: [4, 5].map((n) => kp(`gallery/visit-2026-${n}.webp`)),
     },
     {
       year: '2022',

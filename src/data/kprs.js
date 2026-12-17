@@ -20,12 +20,10 @@ import processFinalAssembly from '@/assets/images/kprs/process-final-assembly.we
 import processTesting from '@/assets/images/kprs/process-testing.webp';
 import processPainting from '@/assets/images/kprs/process-painting.webp';
 import processDispatch from '@/assets/images/kprs/process-dispatch.webp'; // finished power transformer on the KPRS shop floor
-import serviceMaintenance from '@/assets/images/kprs/service-maintenance.webp';
-import serviceRepairs from '@/assets/images/kprs/service-repairs.webp';
-import serviceAmc from '@/assets/images/kprs/service-amc.webp';
-// Service photos (site photos supplied in Dec 2026):
-//  - image: 1080×720 – the whole portrait photo centred on a blurred background (Services page)
-//  - photo: the full 720×1280 photo, cropped by the card (home page accordion, background-size: cover)
+// Service photos:
+//  - image: free stock photo (Pexels, 1200×800 / 1080×720 WebP in public/images) – home page ID cards
+//    and the main Services page (folders + service details)
+//  - photo: KPRS site photo, 720×1280 – the inner service pages (/services/…)
 import serviceMaintenancePhoto from '@/assets/images/kprs/service-maintenance-full.webp';
 import serviceRepairsPhoto from '@/assets/images/kprs/service-repairs-full.webp';
 import serviceAmcPhoto from '@/assets/images/kprs/service-amc-full.webp';
@@ -197,9 +195,8 @@ export const services = [
     short: 'Maintenance', // label on the collapsed home page card
     tags: [{ label: 'Oil Filtration', variant: 'feature' }, { label: 'On-site', variant: 'docs' }],
     text: 'KPRS provides services to its customers by maintenance of the transformers to ensure continuous and uninterrupted power supply as a part of services. KPRS undertakes periodical oil filtration, attending to minor defects at site, and annual maintenance contract.',
-    image: serviceMaintenance,
+    image: '/images/service-maintenance.webp', // Pexels 13820151
     photo: serviceMaintenancePhoto,
-    photoPosition: 'center bottom', // where the card's crop of the photo sits (CSS background-position)
     // home page ID card (lanyard): role line, 2-line summary (front), three "pillars", service number, coverage
     card: { role: 'Maintenance Services', summary: 'Periodic oil filtration and on-site fixes for uninterrupted power.', pillars: ['Inspect', 'Filter', 'Maintain'], code: 'KPRS-SV-01', coverage: 'On-site' },
   },
@@ -209,11 +206,9 @@ export const services = [
     short: 'Repairs',
     tags: [{ label: 'Any Make', variant: 'improvement' }, { label: 'OLTC Conversion', variant: 'design' }],
     text: 'KPRS also undertakes repair of transformers of any manufacturer to assist customers of the repair concern. KPRS also undertakes modification of transformer from tap switch to OLTC and vice versa as per the requirement of customers.',
-    image: serviceRepairs,
+    image: '/images/service-repairs.webp', // Pexels 39839937
     photo: serviceRepairsPhoto,
-    photoPosition: 'center bottom',
-    // the ID card shows the whole photo (image: centred on a blurred copy, like "contain")
-    card: { photo: serviceRepairs, photoPosition: 'center', role: 'Repairs · OLTC Conversion', summary: 'Repairs for transformers of any make, plus OLTC conversions.', pillars: ['Diagnose', 'Repair', 'Upgrade'], code: 'KPRS-SV-02', coverage: 'Any make' },
+    card: { role: 'Repairs · OLTC Conversion', summary: 'Repairs for transformers of any make, plus OLTC conversions.', pillars: ['Diagnose', 'Repair', 'Upgrade'], code: 'KPRS-SV-02', coverage: 'Any make' },
   },
   {
     icon: 'bi-calendar2-check',
@@ -221,9 +216,8 @@ export const services = [
     short: 'AMC',
     tags: [{ label: 'Annual Contract', variant: 'done' }, { label: 'SME Support', variant: 'feature' }],
     text: 'KPRS maintains a regular Service & Maintenance Department, specifically for Small and Medium enterprises. We provide services on a time bound manner with short notices on case to case basis to ensure the equipment is put back to use with low bound time maintenance.',
-    image: serviceAmc,
+    image: '/images/service-amc.webp', // Pexels 39174676
     photo: serviceAmcPhoto,
-    photoPosition: 'center',
     card: { role: 'Annual Maintenance Contract', summary: 'Time-bound annual maintenance for small and medium enterprises.', pillars: ['Plan', 'Service', 'Support'], code: 'KPRS-SV-03', coverage: 'Annual contract' },
   },
 ];

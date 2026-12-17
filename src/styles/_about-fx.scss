@@ -1,22 +1,30 @@
 // About page effects (components in src/components/effects/about.jsx).
 // Adapted from popular 21st.dev components; they sit inside the existing glass layout.
 $ab-ease: cubic-bezier(0.22, 1, 0.36, 1);
+@keyframes k-cs-tilt { from { transform: rotateX(22deg) scale(0.9); } to { transform: none; } }
+@keyframes k-cs-drift { from { translate: 0 6%; } to { translate: 0 -6%; } }
+@keyframes k-cs-badge { from { translate: 0 36px; } to { translate: 0 -36px; } }
 
 .theme-light {
   // ---------- Container scroll + parallax ("Who we are" photo) ----------
-  .k-about-stack.fx-cs {
-    perspective: 1400px;
-    .k-media-frame {
-      transform-origin: 50% 100%;
-      transform: rotateX(calc((1 - var(--cs, 1)) * 22deg)) scale(calc(0.9 + var(--cs, 1) * 0.1));
-      box-shadow:
-        0 calc(24px + (1 - var(--cs, 1)) * 30px) 60px -24px rgba(22, 24, 26, 0.35),
-        0 0 0 1px rgba(255, 255, 255, 0.6);
-      will-change: transform;
-      img { translate: 0 calc(var(--px, 0) * -6%); transform: scale(1.14); }
-      &:hover img { transform: scale(1.18); }
+  // CSS scroll-driven animations: they run on the compositor in step with the scroll, so nothing
+  // trails the page (the old JS version updated a frame late and made the photo shake).
+  // Browsers without scroll timelines simply show the photo straight.
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .k-about-stack {
+        perspective: 1400px;
+        .k-media-frame {
+          transform-origin: 50% 100%;
+          animation: k-cs-tilt linear both;
+          animation-timeline: view();
+          animation-range: cover 0% cover 40%;
+          img { transform: scale(1.14); animation: k-cs-drift linear both; animation-timeline: view(); }
+          &:hover img { transform: scale(1.18); }
+        }
+        .k-about-badge { animation: k-cs-badge linear both; animation-timeline: view(); }
+      }
     }
-    .k-about-badge { translate: 0 calc(var(--px, 0) * -36px); }
   }
 
   // ---------- Number roll (stat tiles) ----------

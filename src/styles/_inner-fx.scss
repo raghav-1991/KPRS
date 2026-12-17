@@ -14,6 +14,8 @@ $fx-line: linear-gradient(90deg, $logo-blue, $logo-blue-light 45%, $logo-orange)
 }
 @keyframes fx-spin { to { --fx-a: 360deg; } }
 @keyframes fx-rise { from { opacity: 0; transform: translateY(16px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes fx-hero-bg { from { translate: 0 0; } to { translate: 0 196px; } }
+@keyframes fx-hero-copy { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 -48px; } }
 @keyframes fx-pan { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
 @keyframes fx-edge { from { background-position: -40% 0; } to { background-position: 140% 0; } }
 @keyframes fx-pulse { 0% { box-shadow: 0 0 0 0 rgba($logo-blue, 0.35); } 100% { box-shadow: 0 0 0 14px rgba($logo-blue, 0); } }
@@ -56,10 +58,13 @@ $fx-line: linear-gradient(90deg, $logo-blue, $logo-blue-light 45%, $logo-orange)
 
 .theme-light.is-inner {
   // ---------- Page hero: parallax, spotlight, staged entrance ----------
-  .k-page-hero-bg { translate: 0 var(--hero-y, 0px); will-change: translate; }
-  .k-page-hero-inner {
-    opacity: calc(1 - var(--hero-p, 0) * 1.1);
-    translate: 0 calc(var(--hero-p, 0) * -48px);
+  // Parallax as a CSS scroll-driven animation (runs in step with the scroll on the compositor;
+  // the old JS version lagged a frame and made the banner shake). Desktop only; other browsers: static.
+  @supports (animation-timeline: scroll()) {
+    @media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
+      .k-page-hero-bg { animation: fx-hero-bg linear both; animation-timeline: scroll(root); animation-range: 0px 560px; }
+      .k-page-hero-inner { animation: fx-hero-copy linear both; animation-timeline: scroll(root); animation-range: 0px 560px; }
+    }
   }
   .k-page-hero-spot {
     position: absolute;

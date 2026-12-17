@@ -1,8 +1,7 @@
 /**
  * About page effects, adapted from popular 21st.dev components to the glass theme
  * (styles in src/styles/_about-fx.scss):
- * - useContainerScroll – "Container Scroll Animation" + "Parallax Scrolling": the media tilts
- *   back in 3D and straightens while it scrolls in; the photo and the badge drift at their own speeds.
+ * - (the "Who we are" photo tilt is pure CSS now: scroll-driven animations in _about-fx.scss)
  * - NumberRoll – "Number Roll": odometer digits that roll into place when scrolled into view.
  * - OrbitRing – "Radial Orbital Timeline": icons orbiting a centre mark; hover / focus pauses it.
  * - LiquidGlassButton – "Liquid Glass Button": glass pill with a pointer-following sheen and a soft press.
@@ -11,42 +10,6 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import useInView from '@/hooks/useInView';
 import { reducedMotion } from './inner';
-
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-
-/**
- * Sets --cs (0 → 1 while the element's top travels from the bottom of the screen to 35% of it)
- * and --px (-1 → 1 over the element's whole pass through the screen) on the element.
- */
-export function useContainerScroll() {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || reducedMotion()) return undefined;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const r = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      el.style.setProperty('--cs', clamp((vh - r.top) / (vh * 0.65)).toFixed(3));
-      el.style.setProperty('--px', (clamp((vh - r.top) / (vh + r.height)) * 2 - 1).toFixed(3));
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    el.classList.add('fx-cs');
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      el.classList.remove('fx-cs');
-    };
-  }, []);
-  return ref;
-}
 
 /** Odometer number: each digit is a 0–9 strip (twice, for a longer roll) that slides to its value. */
 export function NumberRoll({ value, suffix = '', className = '' }) {

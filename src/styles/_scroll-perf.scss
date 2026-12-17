@@ -1,0 +1,28 @@
+// -------------------------------------------------------------
+// Smooth scrolling: looping decorations that can't run on the GPU (they animate background
+// positions, conic-gradient angles or shadows, so the browser repaints them every frame) pause
+// while the page is scrolling (html.is-scrolling, set by hooks/useScrollingClass.js).
+// Entrance animations (scroll reveals) are left alone.
+// -------------------------------------------------------------
+
+html.is-scrolling {
+  .k-text-gradient,
+  .idcl-holo,
+  .k-border-beam,
+  .k-cta-ring::before,
+  .k-page-hero::after,
+  .k-project-card::after,
+  .k-cert-badge::after,
+  .k-badge30-ring,
+  .k-badge30-core {
+    animation-play-state: paused !important;
+  }
+}
+
+// the hover-only border rings on project / certificate cards don't need to spin while hidden
+.theme-light {
+  .k-project-card:not(:hover)::after,
+  .k-cert-badge:not(:hover)::after {
+    animation-play-state: paused;
+  }
+}

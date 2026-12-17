@@ -6,6 +6,7 @@ import ScrollToTop from '@/components/layout/ScrollToTop';
 import SocialDock from '@/components/layout/SocialDock';
 import Preloader from '@/components/layout/Preloader';
 import useScrollCue from '@/hooks/useScrollCue';
+import useScrollingClass from '@/hooks/useScrollingClass';
 import useDocumentTitle from '@/hooks/useDocumentTitle';
 
 /** Shared page chrome: header, footer, social widget, back-to-top. */
@@ -17,6 +18,7 @@ export default function MainLayout() {
 
   useDocumentTitle(title);
   useScrollCue([pathname]);
+  useScrollingClass();
 
   // Start every new page at the top
   useEffect(() => {
