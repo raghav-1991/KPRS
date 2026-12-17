@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { processSteps } from '@/data/kprs';
 import useInView from '@/hooks/useInView';
-import { BlurText, Eyebrow, ShimmerButton } from '@/components/effects';
+import { BlurText, ShimmerButton } from '@/components/effects';
 
 /*
  * Manufacturing Process – horizontal "chapter player".
@@ -60,8 +60,7 @@ export default function HomeProcess() {
     <section className="section-lg k-process" ref={ref}>
       <div className="container">
         <div className="k-section-head text-center">
-          <Eyebrow>How we build</Eyebrow>
-          <BlurText text="Manufacturing Process" className="k-section-title mt-3" highlight={['Process']} />
+          <BlurText text="Manufacturing Process" className="k-section-title" highlight={['Process']} />
           <p className="k-lead mx-auto">Quality-focused manufacturing, inspection and testing – every transformer passes seven controlled stages.</p>
         </div>
 

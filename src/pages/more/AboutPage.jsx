@@ -17,7 +17,7 @@ export default function AboutPage() {
   const half = Math.ceil(clients.length / 2);
   return (
     <GlassPage>
-      <PageHero eyebrow="Company" title="About Us" highlight={['Us']} text={a.heroText} image={moreBanners.about} />
+      <PageHero title="About Us" highlight={['Us']} text={a.heroText} image={moreBanners.about} />
 
       {/* 1. About us */}
       <section className="section-lg">
@@ -38,7 +38,7 @@ export default function AboutPage() {
               </div>
             </div>
             <div className="col-12 col-lg-6">
-              <SectionHead eyebrow="Who we are" title="Transformer Manufacturing House" highlight={['Manufacturing']} className="mb-3" />
+              <SectionHead title="Transformer Manufacturing House" highlight={['Manufacturing']} className="mb-3" />
               {a.intro.map((p) => (
                 <p className="k-lead" key={p.slice(0, 24)}>
                   {p}
@@ -66,7 +66,6 @@ export default function AboutPage() {
         <div className="section-lg k-panel">
           <div className="container">
             <SectionHead
-              eyebrow="Our Manufacturing Capabilities"
               title="Transformer Manufacturing Range"
               highlight={['Range']}
               text={a.capabilities.text.join(' ')}
@@ -103,7 +102,7 @@ export default function AboutPage() {
       {/* 3. Why choose Kiran Power */}
       <section className="section-lg">
         <div className="container">
-          <SectionHead eyebrow="Why choose us" title="Why Choose Kiran Power?" highlight={['Kiran', 'Power?']} text={a.whyIntro} center />
+          <SectionHead title="Why Choose Kiran Power?" highlight={['Kiran', 'Power?']} text={a.whyIntro} center />
           <div className="k-why-grid" data-cues="slideInUp">
             {a.why.map((w, i) => (
               <SpotlightCard className="k-bento-item k-why-item" key={w.title}>
@@ -143,7 +142,7 @@ export default function AboutPage() {
                 </div>
               </div>
               <div className="col-12 col-lg-8">
-                <SectionHead eyebrow="Leadership" title={a.leadership.title} highlight={['Trust']} className="mb-3" />
+                <SectionHead title={a.leadership.title} highlight={['Trust']} className="mb-3" />
                 {a.leadership.text.map((p) => (
                   <ScrollRevealText text={p} className="k-lead k-quote-text" key={p.slice(0, 24)} />
                 ))}
@@ -156,7 +155,7 @@ export default function AboutPage() {
       {/* 5. Vision, mission & values */}
       <section className="section-lg">
         <div className="container">
-          <SectionHead eyebrow="Purpose" title="Our Vision, Mission & Values" highlight={['Values']} center />
+          <SectionHead title="Our Vision, Mission & Values" highlight={['Values']} center />
           <div className="row g-4" data-cues="slideInUp">
             {[
               { icon: 'bi-eye', title: 'Our Vision', text: a.vision },
@@ -192,7 +191,7 @@ export default function AboutPage() {
           <div className="container">
             <div className="row g-5 align-items-center">
               <div className="col-12 col-lg-6">
-                <SectionHead eyebrow="Quality" title="Quality Assurance & Certifications" highlight={['Certifications']} className="mb-3" />
+                <SectionHead title="Quality Assurance & Certifications" highlight={['Certifications']} className="mb-3" />
                 {a.quality.text.map((p) => (
                   <p className="k-lead" key={p.slice(0, 24)}>
                     {p}
@@ -233,7 +232,6 @@ export default function AboutPage() {
       <section className="section-lg">
         <div className="container">
           <SectionHead
-            eyebrow="Who we serve"
             title="Industries & Customers We Serve"
             highlight={['Customers']}
             text={a.industries.text}

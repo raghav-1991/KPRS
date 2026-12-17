@@ -8,7 +8,7 @@ import { eventsPage as ev, moreBanners } from '@/data/morePages';
 export default function EventsPage() {
   return (
     <GlassPage>
-      <PageHero eyebrow="Gallery" title="Events" highlight={['Events']} text={ev.intro} image={moreBanners.events} />
+      <PageHero title="Events" highlight={['Events']} text={ev.intro} image={moreBanners.events} />
 
       <section className="section-lg">
         <div className="container">

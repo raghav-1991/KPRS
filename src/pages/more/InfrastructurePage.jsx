@@ -23,7 +23,6 @@ export default function InfrastructurePage() {
   return (
     <GlassPage>
       <PageHero
-        eyebrow="Company"
         title="Infrastructure & Facility"
         highlight={['Facility']}
         text="In-house design, manufacturing and testing under one roof at Bommasandra Industrial Area, Bengaluru."
@@ -41,7 +40,7 @@ export default function InfrastructurePage() {
               </div>
             </div>
             <div className="col-12 col-lg-6">
-              <SectionHead eyebrow="Manufacturing" title="Our Facility" highlight={['Facility']} className="mb-3" />
+              <SectionHead title="Our Facility" highlight={['Facility']} className="mb-3" />
               {inf.intro.map((p) => (
                 <p className="k-lead" key={p.slice(0, 24)}>
                   {p}
@@ -57,7 +56,7 @@ export default function InfrastructurePage() {
       <section className="section-box">
         <div className="section-lg k-panel">
           <div className="container">
-            <SectionHead eyebrow="Capabilities" title="Design to Dispatch" highlight={['Dispatch']} center />
+            <SectionHead title="Design to Dispatch" highlight={['Dispatch']} center />
             <div className="k-cap-grid" data-cues="slideInUp">
               {inf.features.map((f) => (
                 <SpotlightCard className="k-cap-card" key={f.title}>
@@ -81,7 +80,7 @@ export default function InfrastructurePage() {
       {/* Facility photos */}
       <section className="section-lg pb-0">
         <div className="container">
-          <SectionHead eyebrow="Gallery" title="Inside Our Facility" highlight={['Facility']} center />
+          <SectionHead title="Inside Our Facility" highlight={['Facility']} center />
           <LightboxGallery items={inf.gallery} ratio="16 / 9" className="is-facility" />
         </div>
       </section>

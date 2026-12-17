@@ -35,7 +35,6 @@ export default function ProcessPage() {
   return (
     <GlassPage>
       <PageHero
-        eyebrow="Process"
         title="Manufacturing Process"
         highlight={['Process']}
         text={processSteps.map((s) => s.title).join(' · ')}

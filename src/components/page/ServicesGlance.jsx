@@ -92,7 +92,6 @@ export default function ServicesGlance() {
     <section className="section-lg k-glance">
       <div className="container">
         <SectionHead
-          eyebrow="At a Glance"
           title="Our services, at a glance"
           highlight={['glance']}
           text="The support KPRS offers after delivery. Open a folder to see what each service covers, then jump to its details."

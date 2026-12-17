@@ -1,16 +1,16 @@
 // Shared building blocks for the KPRS inner pages (same look and motion as the home page).
 import { Link } from 'react-router-dom';
-import { BlurText, Eyebrow, ShimmerButton } from '@/components/effects';
+import { BlurText, ShimmerButton } from '@/components/effects';
 import { company } from '@/data/kprs';
 import { contactPage } from '@/data/pages';
 import { useHeroFx } from '@/components/effects/inner';
 
 /**
- * Full-width page banner: photo + light veil, breadcrumb, eyebrow, blur-in title and intro.
+ * Full-width page banner: photo + light veil, breadcrumb, blur-in title and intro.
  * Desktop: the photo drifts slower than the page (parallax), the text eases out as the banner
  * scrolls away, and a soft glass spotlight follows the cursor.
  */
-export function PageHero({ eyebrow, title, highlight = [], text, image, crumb }) {
+export function PageHero({ title, highlight = [], text, image, crumb }) {
   const ref = useHeroFx();
   return (
     <section className="k-page-hero" ref={ref}>
@@ -38,10 +38,7 @@ export function PageHero({ eyebrow, title, highlight = [], text, image, crumb })
           <i className="bi bi-chevron-right k-crumbs-sep" aria-hidden="true"></i>
           <span aria-current="page">{crumb || title}</span>
         </nav>
-        <div className="mt-4">
-          <Eyebrow>{eyebrow}</Eyebrow>
-        </div>
-        <BlurText text={title} as="h1" className="k-page-title mt-3" highlight={highlight} />
+        <BlurText text={title} as="h1" className="k-page-title mt-4" highlight={highlight} />
         {text && <p className="k-page-lead">{text}</p>}
       </div>
     </section>
@@ -49,11 +46,10 @@ export function PageHero({ eyebrow, title, highlight = [], text, image, crumb })
 }
 
 /** Section heading used inside pages. */
-export function SectionHead({ eyebrow, title, highlight = [], text, center = false, className = '' }) {
+export function SectionHead({ title, highlight = [], text, center = false, className = '' }) {
   return (
     <div className={`k-section-head ${center ? 'text-center' : ''} ${className}`}>
-      <Eyebrow>{eyebrow}</Eyebrow>
-      <BlurText text={title} className="k-section-title mt-3" highlight={highlight} />
+      <BlurText text={title} className="k-section-title" highlight={highlight} />
       {text && <p className={`k-lead ${center ? 'mx-auto' : ''}`}>{text}</p>}
     </div>
   );

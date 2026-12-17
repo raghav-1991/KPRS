@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { testimonials } from '@/data/kprs';
-import { BlurText, Eyebrow } from '@/components/effects';
+import { BlurText } from '@/components/effects';
 
 /*
  * Testimonials – right side is a glass testimonial stack (after the 21st.dev
@@ -79,8 +79,7 @@ export default function HomeTestimonials() {
         <div className="container">
           <div className="row g-5 align-items-center">
             <div className="col-12 col-lg-5">
-              <Eyebrow>Testimonials</Eyebrow>
-              <BlurText text="What Our Clients Say" className="k-section-title mt-3" highlight={['Clients']} />
+              <BlurText text="What Our Clients Say" className="k-section-title" highlight={['Clients']} />
               <p className="k-lead">Feedback from the industries, EPC companies and contractors we have served since 1992.</p>
               <div className="k-testimonial-nav">
                 <button type="button" className="k-round-btn" onClick={() => navigate(active - 1)} aria-label="Previous testimonial">

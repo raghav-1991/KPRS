@@ -3,10 +3,11 @@ import { ShimmerButton } from '@/components/effects';
 import { ExperienceBadge, IsiMark, IsoBadge, StarLabelMark } from './HeroMarks';
 import buildingLg from '@/assets/images/kprs/hero-building-2400.webp';
 import buildingSm from '@/assets/images/kprs/hero-building-1280.webp';
-import transformerLg from '@/assets/images/kprs/hero-transformer-2400.webp';
-import transformerSm from '@/assets/images/kprs/hero-transformer-1280.webp';
+// slide 2 background: transmission towers, solar and wind farm at dusk
+import gridLg from '@/assets/images/kprs/hero-power-grid-2400.webp';
+import gridSm from '@/assets/images/kprs/hero-power-grid-1280.webp';
 import buildingXs from '@/assets/images/kprs/hero-building-800.webp';
-import transformerXs from '@/assets/images/kprs/hero-transformer-800.webp';
+import gridXs from '@/assets/images/kprs/hero-power-grid-800.webp';
 
 /*
  * Hero slider – motion borrowed from the 21st.dev "Sketch City Hero":
@@ -102,10 +103,6 @@ function ExperienceSlide({ active }) {
   return (
     <div className="k-hs-grid">
       <div className="k-hs-copy">
-        <span className="k-hs-chip k-fade" style={{ animationDelay: '0.05s' }}>
-          <span className="k-hs-chip-dot"></span>
-          Since 1992 · Bengaluru
-        </span>
         <RiseTitle lines={EXP_TITLE} />
         <p className="k-hs-stats k-fade" style={{ animationDelay: `${after.toFixed(2)}s` }}>
           <Count value={63} active={active} delay={statsDelay} /> kVA to <Count value={50} active={active} delay={statsDelay} /> MVA, up to{' '}
@@ -139,10 +136,10 @@ function ExperienceSlide({ active }) {
 // ---------------------------------------------------------------- Slide 2
 const CERT_TITLE = [
   [
-    ['Star', true],
-    ['Rated', true],
+    ['Powering', true],
+    ['India’s', true],
   ],
-  [['Transformers']],
+  [['Infrastructure']],
 ];
 
 const MARKS = [
@@ -156,20 +153,11 @@ function CertifiedSlide({ active }) {
   return (
     <div className="k-hs-grid">
       <div className="k-hs-copy">
-        <span className="k-hs-chip k-fade" style={{ animationDelay: '0.05s' }}>
-          <span className="k-hs-chip-dot"></span>
-          BIS &amp; BEE Licence
-        </span>
         <RiseTitle lines={CERT_TITLE} />
         <p className="k-hs-lead k-fade" style={{ animationDelay: `${(after - 0.05).toFixed(2)}s` }}>
-          BIS and BEE licence star rated transformers conforming to <strong>IS:1180</strong>.
+          Transformers that carry power from generation to the grid – for <strong>utilities</strong>, <strong>industries</strong> and{' '}
+          <strong>infrastructure projects</strong> across India and abroad.
         </p>
-        <div className="k-hs-stars k-fade" style={{ animationDelay: `${after.toFixed(2)}s` }} aria-label="Up to 5 star energy rating">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <i key={i} className="bi bi-star-fill" style={{ animationDelay: `${(after + 0.25 + i * 0.12).toFixed(2)}s` }}></i>
-          ))}
-          <span>More stars, more savings</span>
-        </div>
         <p className="k-hs-stats k-fade" style={{ animationDelay: `${(after + 0.1).toFixed(2)}s` }}>
           Up to <Count value={50} active={active} delay={statsDelay} /> MVA, up to <Count value={220} active={active} delay={statsDelay} />{' '}
           kV class.
@@ -217,10 +205,10 @@ const SLIDES = [
   },
   {
     key: 'certified',
-    lg: transformerLg,
-    sm: transformerSm,
-    xs: transformerXs,
-    alt: 'KPRS power transformer on the factory floor',
+    lg: gridLg,
+    sm: gridSm,
+    xs: gridXs,
+    alt: 'Transmission towers carrying power from solar panels and wind turbines to a city at dusk',
     Content: CertifiedSlide,
   },
 ];

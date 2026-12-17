@@ -1,40 +1,56 @@
 /*
- * 3D power transformer for the Power Transformer page hero (three.js, loaded on demand).
+ * 3D "taken apart, and put back together" transformer for the product-page heroes (three.js, loaded
+ * on demand). Modelled on the "Inside a power transformer" assembly view: the unit comes apart layer
+ * by layer (cover and fittings, tank walls, top yoke, windings) and goes back together, the camera
+ * orbiting to each layer, with leader-line callouts naming the parts of the current step.
  *
- * Adapted from the 21st.dev "Glaze motion landing" hero: the same PBR set-up (RoomEnvironment
- * reflections, ACES tone mapping, a key and a rim light), a loader hand-off, an entrance drop and
- * physics motion with a pointer "push". The hanging charms became the transformer itself, floating
- * over a soft floor shadow and swinging gently as if suspended from far above.
+ * Models (procedural, one per product, see transformer-models.js): power, furnace, distribution and
+ * dry type, built in separable groups.
  *
- * Models (procedural, one per product, see transformer-models.js): power, furnace, distribution
- * and dry type, each following KPRS's own product photo, with a cut-away (oil units) or mesh
- * panels (dry type) so the core and windings show.
- *
- * Physics: a damped spherical pendulum about an unseen pivot (two sway angles) plus a torsion
- * spring (slow yaw drift). Rapier is not needed for one rigid body, and leaving it out saves ~2 MB
- * of WASM on phones.
+ * The six steps play on their own, one by one (hold, then ease to the next, looping); goTo(i) walks
+ * to a step through each step in between,
+ * setPlaying(false) stops the autoplay, setHold(true) pauses it while the pointer is over the model.
+ * Reduced motion: a still frame, steps change instantly and nothing plays by itself.
  *
  * createTransformerScene(options) returns null when WebGL is unavailable, otherwise
- * { ready, start(), dispose() }; ready resolves once the shaders are compiled (off the main thread
- * where the browser supports it) and the first frame is drawn. Options: canvas, host (element the canvas covers), stage (element the
- * model is framed into), product ('power' | 'furnace' | 'distribution' | 'dry'),
- * labels [{ el, at: [x, y, z] }], logoSrc, reducedMotion, onFail.
+ * { ready, goTo(i), setPlaying(on), setHold(on), reset(), setAwake(on), dispose() }; ready resolves once the shaders are
+ * compiled and the first frame is drawn. Options: canvas, view (element the canvas fills), leaders
+ * (svg for the leader lines), labels (elements with data-step and data-anchor), product, logoSrc,
+ * reducedMotion, onStep(i), onFail.
  */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import gsap from 'gsap';
 import { MODELS } from './transformer-models.js';
 
 const TAU = Math.PI * 2;
-const PIVOT_Y = 12; // unseen swing pivot, far above the frame
-const COM_Y = 1.7; // load centre of mass (rest)
-const SWING_L = PIVOT_Y - COM_Y;
-const SWAY_W2 = (TAU / 3.6) ** 2;
-const YAW_W2 = (TAU / 9) ** 2;
-const VIEW_DIR = new THREE.Vector3(0.52, 0.3, 1).normalize();
+const SVG_NS = 'http://www.w3.org/2000/svg';
 
-export function createTransformerScene({ canvas, host, stage, product = 'power', labels = [], logoSrc, reducedMotion = false, onFail }) {
+// One keyframe per step. Travel values are fractions of the model's `explode` distances; yaw / pitch
+// in radians (yaw mirrored for models viewed from the left), zoom scales the camera distance. The
+// framing itself follows the cover travel: from the assembled unit to the fully exploded one.
+export const STEP_COUNT = 6;
+const KEYS = [
+  { rad: 0, cover: 0, walls: 0, yoke: 0, wind: 0, coil: 0, yaw: 0.62, pitch: 0.2, zoom: 0.9 }, // complete machine
+  { rad: 0.64, cover: 0.54, walls: 0, yoke: 0, wind: 0, coil: 0, yaw: 0.4, pitch: 0.28, zoom: 0.94 }, // cover and fittings
+  { rad: 1, cover: 0.8, walls: 1, yoke: 0, wind: 0, coil: 0, yaw: 0.22, pitch: 0.28, zoom: 0.92 }, // inside the tank
+  { rad: 1, cover: 1, walls: 1, yoke: 1, wind: 1, coil: 0, yaw: -0.3, pitch: 0.22, zoom: 0.94 }, // the core
+  { rad: 1, cover: 1, walls: 1, yoke: 0.48, wind: 0, coil: 1, yaw: 0.5, pitch: 0.2, zoom: 0.9 }, // the windings
+  { rad: 0, cover: 0, walls: 0, yoke: 0, wind: 0, coil: 0, yaw: 0.95, pitch: 0.18, zoom: 0.9 }, // reassembled
+];
+const COIL = [0.3, 0.62, 0.3]; // per-limb lift of the windings in the "windings" step
+const HOLD = 1; // seconds each step is held before the next
+const MOVE = 1; // seconds to ease from one step to the next
+const WALK_PAUSE = 0.2; // seconds between steps when walking to a chosen step
+const WALL_DIR = { front: [0, 0, 1], back: [0, 0, -1], left: [-1, 0, 0], right: [1, 0, 0] };
+
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const mod = (x, n) => ((x % n) + n) % n;
+
+export function createTransformerScene({ canvas, view, leaders, labels = [], product = 'power', logoSrc, reducedMotion = false, onStep, onFail }) {
   const model = MODELS[product] || MODELS.power;
+  const ex = model.explode;
+  const side = model.yaw || 1;
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -44,24 +60,20 @@ export function createTransformerScene({ canvas, host, stage, product = 'power',
   if (!renderer.getContext()) return null;
 
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.02;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = envRT.texture;
-  scene.environmentIntensity = 0.95;
+  scene.environmentIntensity = 0.6;
   pmrem.dispose();
 
-  const key = new THREE.DirectionalLight(0xffffff, 1.5);
-  key.position.set(6, 10, 9);
-  const rim = new THREE.DirectionalLight(0xdfe9ff, 1.3);
-  rim.position.set(-8, 5, -9);
-  scene.add(key, rim);
-
-  const camera = new THREE.PerspectiveCamera(28, 1, 0.5, 200);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
   let compiled = false; // nothing is drawn until the shaders are ready
   let disposed = false;
   const textures = [];
@@ -72,7 +84,6 @@ export function createTransformerScene({ canvas, host, stage, product = 'power',
     paintDark: new THREE.MeshPhysicalMaterial({ color: new THREE.Color(model.paint).multiplyScalar(0.86), roughness: 0.48, metalness: 0.2, clearcoat: 0.25 }),
     skid: new THREE.MeshStandardMaterial({ color: 0x3a4149, roughness: 0.6, metalness: 0.4 }),
     interior: new THREE.MeshStandardMaterial({ color: 0x27313d, roughness: 0.9, side: THREE.BackSide }),
-    cutEdge: new THREE.MeshStandardMaterial({ color: 0xf83c05, roughness: 0.45, emissive: 0x5a1400, emissiveIntensity: 0.25 }),
     copper: new THREE.MeshPhysicalMaterial({ color: 0xd07a45, metalness: 1, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.2, vertexColors: true }),
     pressboard: new THREE.MeshStandardMaterial({ color: 0xd9c49b, roughness: 0.85 }),
     paper: new THREE.MeshStandardMaterial({ color: 0xe6d8b8, roughness: 0.8 }),
@@ -94,7 +105,7 @@ export function createTransformerScene({ canvas, host, stage, product = 'power',
     screen: new THREE.MeshStandardMaterial({ color: 0x0f2a1c, emissive: 0x2fd27a, emissiveIntensity: 0.35, roughness: 0.3 }),
   };
 
-  // radiator flutes and core laminations: tiny generated textures
+  // radiator flutes, perforated panels and core laminations: tiny generated textures
   const ribs = ribNormalTexture(14);
   textures.push(ribs);
   mat.radiator = new THREE.MeshPhysicalMaterial({ color: model.radiator, roughness: 0.5, metalness: 0.22, clearcoat: 0.25, normalMap: ribs, normalScale: new THREE.Vector2(1.2, 1.2) });
@@ -117,308 +128,418 @@ export function createTransformerScene({ canvas, host, stage, product = 'power',
       if (disposed) return;
       plateTex.image = plateCanvas(img);
       plateTex.needsUpdate = true;
-      requestRender();
+      dirty = true;
+      wake();
     };
     img.src = logoSrc;
   }
 
-  // ------------------------------------------------------------------ model
-  const load = new THREE.Group(); // rotates about the swing pivot
-  load.position.set(0, PIVOT_Y, 0);
-  const body = new THREE.Group(); // model space: skid bottom at y = 0
-  body.position.set(0, -PIVOT_Y, 0);
-  load.add(body);
-  scene.add(load);
-
-  const add = (geo, material, x = 0, y = 0, z = 0, parent = body) => {
-    const m = new THREE.Mesh(geo, material);
-    m.position.set(x, y, z);
-    parent.add(m);
-    return m;
+  // ------------------------------------------------------------------ model, in separable groups
+  const root = new THREE.Group();
+  scene.add(root);
+  const group = () => {
+    const g = new THREE.Group();
+    root.add(g);
+    return g;
   };
-  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-  const cyl = (r, h, seg = 32) => new THREE.CylinderGeometry(r, r, h, seg);
-  /** perforated panel: UVs scaled so every panel shows the same hole size */
-  const mesh = (w, h, x, y, z, turn = 0) => {
-    const g = new THREE.PlaneGeometry(w, h);
-    const uv = g.attributes.uv;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w * 60, uv.getY(i) * h * 60);
-    const m = add(g, mat.mesh, x, y, z);
-    m.rotation.y = turn;
-    m.renderOrder = 2;
-    return m;
+  const parts = { base: group(), cover: group(), yoke: group(), walls: {}, rads: {}, windings: [] };
+  const anchors = {};
+  let cur = parts.base;
+
+  const kit = {
+    mat,
+    into(kind, key) {
+      if (kind === 'wall') cur = parts.walls[key] ||= Object.assign(group(), { userData: { dir: WALL_DIR[key] } });
+      else if (kind === 'rad') cur = parts.rads[key] ||= Object.assign(group(), { userData: { side: key } });
+      else if (kind === 'winding') cur = parts.windings[key] ||= group();
+      else cur = parts[kind];
+    },
+    parent: () => cur,
+    anchor(name, x, y, z) {
+      const o = new THREE.Object3D();
+      o.position.set(x, y, z);
+      cur.add(o);
+      anchors[name] = o;
+    },
+    add(geo, material, x = 0, y = 0, z = 0) {
+      const m = new THREE.Mesh(geo, material);
+      m.position.set(x, y, z);
+      cur.add(m);
+      return m;
+    },
+    box: (w, h, d) => new THREE.BoxGeometry(w, h, d),
+    cyl: (r, h, seg = 32) => new THREE.CylinderGeometry(r, r, h, seg),
+    /** perforated panel: UVs scaled so every panel shows the same hole size */
+    mesh(w, h, x, y, z, turn = 0) {
+      const g = new THREE.PlaneGeometry(w, h);
+      const uv = g.attributes.uv;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w * 60, uv.getY(i) * h * 60);
+      const m = kit.add(g, mat.mesh, x, y, z);
+      m.rotation.y = turn;
+      m.renderOrder = 2;
+      return m;
+    },
   };
-  const up = new THREE.Vector3(0, 1, 0);
-  const bounds = model.build({ body, mat, add, box, cyl, mesh });
-  const FRAME_MIN = bounds.min;
-  const FRAME_MAX = bounds.max;
-  const TARGET = bounds.target;
-
-  // soft contact shadow on the shop floor (not part of the swinging load)
-  const shadowTex = shadowTexture();
-  textures.push(shadowTex);
-  const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.55 });
-  const span = FRAME_MAX.x - FRAME_MIN.x;
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(span * 1.3, span * 0.65), shadowMat);
-  shadow.position.x = (FRAME_MIN.x + FRAME_MAX.x) / 2;
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = -0.5;
-  scene.add(shadow);
-
-  // ------------------------------------------------------------------ framing
-  const corners = [];
-  for (const x of [FRAME_MIN.x, FRAME_MAX.x])
-    for (const y of [FRAME_MIN.y, FRAME_MAX.y]) for (const z of [FRAME_MIN.z, FRAME_MAX.z]) corners.push(new THREE.Vector3(x, y, z));
-  const v = new THREE.Vector3();
-  let viewW = 1;
-  let viewH = 1;
-
-  function place(d) {
-    camera.position.copy(VIEW_DIR).multiplyScalar(d).add(TARGET);
-    camera.lookAt(TARGET);
-    camera.updateMatrixWorld();
-    camera.updateProjectionMatrix();
-    let x0 = Infinity;
-    let x1 = -Infinity;
-    let y0 = Infinity;
-    let y1 = -Infinity;
-    for (const c of corners) {
-      v.copy(c).project(camera);
-      x0 = Math.min(x0, v.x);
-      x1 = Math.max(x1, v.x);
-      y0 = Math.min(y0, v.y);
-      y1 = Math.max(y1, v.y);
+  model.build(kit);
+  root.traverse((o) => {
+    if (o.isMesh && o.material !== mat.mesh && o.material !== mat.glass) {
+      o.castShadow = true;
+      o.receiveShadow = true;
     }
-    return { x0, x1, y0, y1 };
+  });
+
+  // the walls fade as they open: transparent copies of their materials, plus ghost edge lines
+  const lineMat = new THREE.LineBasicMaterial({ color: 0x0b2341, transparent: true, opacity: 0, depthWrite: false });
+  const wallMats = new Map();
+  const wallMeshes = [];
+  Object.values(parts.walls).forEach((g) =>
+    g.traverse((o) => {
+      if (!o.isMesh) return;
+      if (!wallMats.has(o.material)) {
+        const m = o.material.clone();
+        m.transparent = true;
+        m.userData.base = o.material.opacity;
+        wallMats.set(o.material, m);
+      }
+      o.material = wallMats.get(o.material);
+      wallMeshes.push(o);
+      const t = o.geometry.type;
+      if (t === 'BoxGeometry' || t === 'PlaneGeometry') {
+        const lines = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), lineMat);
+        lines.raycast = () => {};
+        o.add(lines);
+      }
+    }),
+  );
+  const homes = new Map();
+  root.traverse((o) => o.isGroup && homes.set(o, o.position.clone()));
+
+  // centre the assembled unit on the origin (x / z); its base stays on the floor at y = 0
+  const bounds = new THREE.Box3().setFromObject(root);
+  const centre = bounds.getCenter(new THREE.Vector3());
+  root.position.set(-centre.x, 0, -centre.z);
+  const radius = bounds.getBoundingSphere(new THREE.Sphere()).radius;
+  const lookY = centre.y * 0.9;
+
+  // ------------------------------------------------------------------ light and floor
+  const hemi = new THREE.HemisphereLight(0xf4f1ea, 0x7d786e, 0.85);
+  const key = new THREE.DirectionalLight(0xfff3e4, 2.6);
+  key.position.set(side * radius * 1.5, radius * 3, radius * 1.8);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  Object.assign(key.shadow.camera, { left: -radius * 2, right: radius * 2, top: radius * 2.6, bottom: -radius, near: 0.5, far: radius * 12 });
+  key.shadow.bias = -0.0005;
+  key.shadow.normalBias = 0.03;
+  const fill = new THREE.DirectionalLight(0xd9e8f4, 1.2);
+  fill.position.set(-side * radius * 2, radius * 1.2, -radius * 1.6);
+  scene.add(hemi, key, fill);
+  const floorMat = new THREE.ShadowMaterial({ color: 0x0b2341, opacity: 0.16 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(radius * 16, radius * 16), floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // ------------------------------------------------------------------ pose for a (fractional) step
+  const f = {};
+  function frameAt(s) {
+    const n = KEYS.length;
+    const i = mod(Math.floor(s), n);
+    const a = KEYS[i];
+    const b = KEYS[(i + 1) % n];
+    const t = easeInOut(clamp01((s - Math.floor(s) - 0.1) / 0.8));
+    for (const k of Object.keys(a)) f[k] = a[k] + (b[k] - a[k]) * t;
+    return f;
   }
 
+  function apply(p) {
+    const wallT = p.walls * ex.walls;
+    Object.values(parts.walls).forEach((g) => {
+      const [dx, , dz] = g.userData.dir;
+      const h = homes.get(g);
+      g.position.set(h.x + dx * wallT, h.y, h.z + dz * wallT);
+    });
+    wallMats.forEach((m) => {
+      m.opacity = m.userData.base * (1 - 0.93 * p.walls);
+      m.depthWrite = p.walls < 0.5;
+    });
+    const solid = p.walls < 0.5;
+    if (wallMeshes[0] && wallMeshes[0].castShadow !== solid) wallMeshes.forEach((o) => (o.castShadow = solid));
+    lineMat.opacity = 0.6 * p.walls;
+    Object.values(parts.rads).forEach((g) => {
+      g.position.x = homes.get(g).x + g.userData.side * (p.rad * ex.rad + wallT);
+    });
+    parts.cover.position.y = p.cover * ex.cover;
+    parts.yoke.position.y = p.yoke * ex.yoke;
+    parts.windings.forEach((g, i) => {
+      g.position.y = p.wind * ex.wind * (1 + 0.06 * i) + p.coil * ex.wind * (COIL[i] ?? 0.3);
+    });
+  }
+
+  // ------------------------------------------------------------------ framing
+  // the camera frames the assembled unit and eases out to the fully exploded one with the cover
+  apply(frameAt(3));
+  root.updateMatrixWorld(true);
+  const exBounds = new THREE.Box3().setFromObject(root);
+  const exRadius = exBounds.getBoundingSphere(new THREE.Sphere()).radius;
+  const exLookY = exBounds.getCenter(new THREE.Vector3()).y;
+  apply(frameAt(0));
+  let viewW = 1;
+  let viewH = 1;
+  let fitK = 3;
+  const target = new THREE.Vector3();
+  const v = new THREE.Vector3();
+
   function fit() {
-    const w = host.clientWidth;
-    const h = host.clientHeight;
+    const w = view.clientWidth;
+    const h = view.clientHeight;
     if (!w || !h) return;
     viewW = w;
     viewH = h;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 768 ? 1.5 : 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 600 ? 1.5 : 1.75));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.clearViewOffset();
-    const hr = host.getBoundingClientRect();
-    const sr = stage.getBoundingClientRect();
-    const sw = Math.max(sr.width, 50) * 0.96;
-    const sh = Math.max(sr.height, 50) * 0.96;
-    let d = 24;
-    for (let i = 0; i < 3; i++) {
-      const b = place(d);
-      d *= Math.max(((b.x1 - b.x0) / 2) * w / sw, ((b.y1 - b.y0) / 2) * h / sh);
-    }
-    const b = place(d);
-    const px = ((b.x0 + b.x1) / 4 + 0.5) * w;
-    const py = (0.5 - (b.y0 + b.y1) / 4) * h;
-    const sx = sr.left - hr.left + sr.width / 2;
-    const sy = sr.top - hr.top + sr.height / 2;
-    camera.setViewOffset(w, h, px - sx, py - sy, w, h);
     camera.updateProjectionMatrix();
-    requestRender();
+    const half = THREE.MathUtils.degToRad(camera.fov) / 2;
+    const halfW = Math.atan(Math.tan(half) * camera.aspect);
+    fitK = 1.06 / Math.sin(Math.min(half, halfW));
+    labelState.forEach((l) => (l.w = -1));
+    dirty = true;
+    wake();
   }
 
-  // ------------------------------------------------------------------ physics
-  const st = { ax: 0, vx: 0, az: 0, vz: 0, yaw: 0, vyaw: 0, time: 0 };
-  const qa = new THREE.Quaternion();
-  const qb = new THREE.Quaternion();
-  const AX_Z = new THREE.Vector3(0, 0, 1);
-  const AX_X = new THREE.Vector3(1, 0, 0);
+  // ------------------------------------------------------------------ callouts
+  const labelState = labels.map((el) => ({ el, step: Number(el.dataset.step), anchor: anchors[el.dataset.anchor], w: -1, on: false }));
+  const lines = labelState.map(() => {
+    const g = document.createElementNS(SVG_NS, 'g');
+    g.innerHTML = '<polyline/><circle r="3.5"/>';
+    leaders?.appendChild(g);
+    return { g, poly: g.querySelector('polyline'), dot: g.querySelector('circle') };
+  });
 
-  function step(dt) {
-    st.time += dt;
-    st.vx += (-SWAY_W2 * Math.sin(st.ax) - 0.3 * st.vx) * dt;
-    st.ax += st.vx * dt;
-    st.vz += (-SWAY_W2 * Math.sin(st.az) - 0.3 * st.vz) * dt;
-    st.az += st.vz * dt;
-    const yawRest = 0.3 * Math.sin(st.time * 0.17) - 0.04;
-    st.vyaw += (-YAW_W2 * (st.yaw - yawRest) - 0.55 * st.vyaw) * dt;
-    st.yaw += st.vyaw * dt;
-  }
-
-  function pose() {
-    load.quaternion.setFromAxisAngle(AX_Z, st.ax);
-    qa.setFromAxisAngle(AX_X, st.az);
-    qb.setFromAxisAngle(up, st.yaw);
-    load.quaternion.multiply(qa).multiply(qb);
-    shadow.position.x = (FRAME_MIN.x + FRAME_MAX.x) / 2 + SWING_L * Math.sin(st.ax);
-    shadow.position.z = -SWING_L * Math.sin(st.az);
-    const lift = Math.max(0, body.position.y + PIVOT_Y);
-    shadowMat.opacity = 0.55 * Math.max(0, 1 - lift / 5);
-    shadow.scale.setScalar(1 + lift * 0.08);
-  }
-
-  // label anchors follow the model
-  const anchors = labels.map((l) => ({ el: l.el, at: new THREE.Vector3(...l.at) }));
-  function placeLabels() {
-    for (const a of anchors) {
-      if (!a.el) continue;
-      v.copy(a.at);
-      body.localToWorld(v);
-      v.project(camera);
-      a.el.style.transform = `translate3d(${((v.x * 0.5 + 0.5) * viewW).toFixed(1)}px, ${((0.5 - v.y * 0.5) * viewH).toFixed(1)}px, 0)`;
+  function placeLabels(s) {
+    const n = KEYS.length;
+    const near = Math.round(s);
+    const showing = Math.abs(s - near) < 0.3;
+    const step = mod(near, n);
+    if (labelState.some((l) => l.w < 0)) labelState.forEach((l) => (l.w = l.el.offsetWidth));
+    const live = [];
+    labelState.forEach((l, i) => {
+      const on = showing && l.step === step && !!l.anchor;
+      if (on !== l.on) {
+        l.on = on;
+        l.el.classList.toggle('is-on', on);
+        lines[i].g.classList.toggle('is-on', on);
+      }
+      if (!on) return;
+      l.anchor.getWorldPosition(v).project(camera);
+      const a = { x: (v.x * 0.5 + 0.5) * viewW, y: (0.5 - v.y * 0.5) * viewH };
+      live.push({ i, a, right: a.x > viewW * 0.5, ly: Math.max(22, a.y - 46) });
+    });
+    // keep the tags on each side from overlapping
+    for (const right of [true, false]) {
+      const col = live.filter((x) => x.right === right).sort((p, q) => p.ly - q.ly);
+      for (let j = 1; j < col.length; j++) col[j].ly = Math.max(col[j].ly, col[j - 1].ly + 34);
+    }
+    for (const { i, a, right, ly } of live) {
+      const w = labelState[i].w;
+      const elbow = right ? Math.min(viewW - 16, a.x + 64) : Math.max(16, a.x - 64);
+      const x = right ? Math.min(elbow + 8, viewW - w - 6) : Math.max(6, elbow - 8 - w);
+      labelState[i].el.style.transform = `translate(${x.toFixed(1)}px, ${(ly - 12).toFixed(1)}px)`;
+      lines[i].poly.setAttribute('points', `${a.x.toFixed(1)},${a.y.toFixed(1)} ${(a.x + (elbow - a.x) * 0.45).toFixed(1)},${ly.toFixed(1)} ${elbow.toFixed(1)},${ly.toFixed(1)}`);
+      lines[i].dot.setAttribute('cx', a.x.toFixed(1));
+      lines[i].dot.setAttribute('cy', a.y.toFixed(1));
     }
   }
+
+  // ------------------------------------------------------------------ render
+  let s = 0; // current (fractional) step
+  let clock = 0; // seconds since the page opened, for the idle sway
+  let intro = reducedMotion ? 0 : 1; // turn-in on first show
+  let lastStep = -1;
 
   function render() {
-    pose();
-    load.updateMatrixWorld(true);
+    const p = frameAt(s);
+    apply(p);
+    const sway = reducedMotion ? 0 : 0.045 * Math.sin(clock * 0.45);
+    const yaw = side * p.yaw + sway + side * 0.55 * easeInOut(intro);
+    const r = radius + (exRadius - radius) * p.cover;
+    const d = fitK * r * p.zoom * (1 + 0.12 * easeInOut(intro));
+    target.set(0, lookY + (exLookY - lookY) * p.cover, 0);
+    camera.position.set(target.x + Math.sin(yaw) * Math.cos(p.pitch) * d, target.y + Math.sin(p.pitch) * d, target.z + Math.cos(yaw) * Math.cos(p.pitch) * d);
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+    root.updateMatrixWorld(true);
     renderer.render(scene, camera);
-    placeLabels();
+    placeLabels(s);
+    const step = mod(Math.round(s), KEYS.length);
+    if (step !== lastStep) {
+      lastStep = step;
+      onStep?.(step);
+    }
   }
 
-  // ------------------------------------------------------------------ pointer push
-  const ray = new THREE.Raycaster();
-  const ndc = new THREE.Vector2();
-  const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-  const hit = new THREE.Vector3();
-  const local = new THREE.Vector3();
-  let lastHit = null;
+  // ------------------------------------------------------------------ playback
+  let playing = !reducedMotion;
+  let held = false;
+  let wait = HOLD; // seconds left on the current step
+  let move = null; // { from, to, t, dur }
+  let goal = null; // step being walked to after a tick is chosen
 
-  function pointerToLocal(e) {
-    const r = canvas.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return false;
-    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(ndc, camera);
-    if (!ray.ray.intersectPlane(plane, hit)) return false;
-    local.copy(hit);
-    body.worldToLocal(local);
-    return local.x > FRAME_MIN.x - 0.2 && local.x < FRAME_MAX.x + 0.2 && local.y > FRAME_MIN.y - 0.2 && local.y < FRAME_MAX.y + 0.3;
-  }
-
-  const clamp = (x, m) => Math.max(-m, Math.min(m, x));
-  const onPointerMove = (e) => {
-    const inside = pointerToLocal(e);
-    canvas.parentElement?.classList.toggle('is-grab', inside);
-    if (!inside) {
-      lastHit = null;
+  function advance(dt) {
+    clock += dt;
+    if (intro > 0) intro = Math.max(0, intro - dt / 1.8);
+    if (move) {
+      move.t = Math.min(move.dur, move.t + dt);
+      s = move.from + (move.to - move.from) * (move.t / move.dur); // each step eases inside frameAt
+      if (move.t >= move.dur) {
+        s = mod(Math.round(move.to), KEYS.length);
+        move = null;
+        wait = goal === null ? HOLD : WALK_PAUSE;
+      }
       return;
     }
-    if (lastHit) {
-      const dx = hit.x - lastHit.x;
-      const dy = hit.y - lastHit.y;
-      st.vx = clamp(st.vx + dx * 0.012, 0.07);
-      st.vyaw = clamp(st.vyaw - dy * (local.x / Math.max(1, span / 2)) * 0.09, 0.5);
-      wake();
+    if (goal !== null) {
+      // walking to a chosen step: one step at a time, in order
+      if (goal === s) {
+        goal = null;
+        wait = HOLD;
+        return;
+      }
+      wait -= dt;
+      if (wait <= 0) move = { from: s, to: s + Math.sign(goal - s), t: 0, dur: MOVE };
+      return;
     }
-    lastHit = lastHit || new THREE.Vector3();
-    lastHit.copy(hit);
-  };
-  const onPointerDown = (e) => {
-    if (!pointerToLocal(e)) return;
-    st.vz = clamp(st.vz + 0.02, 0.06);
-    st.vx = clamp(st.vx - Math.sign(local.x || 1) * 0.012, 0.07); // tap a side: it swings away
-    wake();
-  };
+    if (!playing || held) return;
+    wait -= dt;
+    if (wait <= 0) move = { from: s, to: s + 1, t: 0, dur: MOVE };
+  }
 
   // ------------------------------------------------------------------ loop
   let raf = 0;
-  let running = false;
-  let started = false;
   let visible = true;
+  let awake = true; // false while the view is hidden by its host (e.g. an inactive slide)
   let last = 0;
-  let acc = 0;
-  const FIXED = 1 / 120;
+  let dirty = true;
 
   function frame(now) {
     raf = 0;
-    if (disposed || !running || !visible) return;
-    const dt = Math.min((now - (last || now)) / 1000, 0.1);
+    if (disposed || !compiled || !visible || !awake) return;
+    const dt = Math.min((now - (last || now)) / 1000, 0.25); // slow devices stay close to real time
     last = now;
-    acc += dt;
-    while (acc >= FIXED) {
-      step(FIXED);
-      acc -= FIXED;
-    }
+    if (!reducedMotion) advance(dt);
     render();
-    raf = requestAnimationFrame(frame);
+    dirty = false;
+    if (!reducedMotion) raf = requestAnimationFrame(frame);
   }
   function wake() {
-    if (!running || !visible || raf || disposed) return;
+    if (raf || disposed || !compiled || !visible || !awake) return;
+    if (reducedMotion && !dirty) return;
     last = 0;
     raf = requestAnimationFrame(frame);
-  }
-  function requestRender() {
-    if (disposed || !compiled) return;
-    if (running) wake();
-    else render();
   }
 
   const io = new IntersectionObserver(([en]) => {
     visible = en ? en.isIntersecting : true;
-    if (visible) wake();
+    if (visible) {
+      dirty = true;
+      wake();
+    }
   });
-  io.observe(host);
+  io.observe(view);
   const ro = new ResizeObserver(() => fit());
-  ro.observe(host);
-  ro.observe(stage);
+  ro.observe(view);
+  document.fonts?.ready.then(() => {
+    labelState.forEach((l) => (l.w = -1));
+    dirty = true;
+    wake();
+  });
 
   const onLost = (ev) => {
     ev.preventDefault();
-    running = false;
+    disposed = true;
     onFail?.();
   };
   canvas.addEventListener('webglcontextlost', onLost);
 
-  // first frame: at rest (reduced motion) or raised, ready to be lowered in
-  st.yaw = -0.04;
-  if (!reducedMotion) body.position.y = -PIVOT_Y + 6.5;
+  apply(frameAt(0));
   fit();
   const ready = (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve())
     .catch(() => {})
     .then(() => {
       compiled = true;
-      if (!disposed) {
-        fit();
-        render();
+      if (disposed) return;
+      fit();
+      render();
+      wake();
+    });
+
+  return {
+    ready,
+    goTo(i) {
+      const n = KEYS.length;
+      if (reducedMotion) {
+        s = mod(i, n);
+        move = null;
+        dirty = true;
+        wake();
+        return;
       }
-    });
-
-  let entrance = null;
-  function start() {
-    if (started || disposed) return;
-    started = true;
-    if (reducedMotion) return; // static frame; nothing moves
-    running = true;
-    st.vx = 0.018;
-    entrance = gsap.to(body.position, {
-      y: -PIVOT_Y,
-      duration: 2.1,
-      ease: 'power3.out',
-      onComplete: () => {
-        st.vz += 0.012;
-      },
-    });
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerdown', onPointerDown, { passive: true });
-    wake();
-  }
-
-  function dispose() {
-    disposed = true;
-    running = false;
-    if (raf) cancelAnimationFrame(raf);
-    entrance?.kill();
-    io.disconnect();
-    ro.disconnect();
-    window.removeEventListener('pointermove', onPointerMove);
-    window.removeEventListener('pointerdown', onPointerDown);
-    canvas.removeEventListener('webglcontextlost', onLost);
-    const geos = new Set();
-    scene.traverse((o) => o.geometry && geos.add(o.geometry));
-    geos.forEach((g) => g.dispose());
-    Object.values(mat).forEach((m) => m.dispose());
-    shadowMat.dispose();
-    textures.forEach((t) => t.dispose());
-    envRT.dispose();
-    renderer.dispose();
-    renderer.forceContextLoss();
-  }
-
-  return { ready, start, dispose };
+      goal = mod(i, n);
+      if (!move) wait = 0; // start at once; a step already under way finishes first
+    },
+    setPlaying(on) {
+      playing = !!on && !reducedMotion;
+      wait = HOLD;
+    },
+    setHold(on) {
+      held = !!on;
+    },
+    /** back to step 1 (with the turn-in), e.g. each time a slide shows the model again */
+    reset() {
+      s = 0;
+      move = null;
+      goal = null;
+      wait = HOLD;
+      intro = reducedMotion ? 0 : 1;
+      dirty = true;
+      wake();
+    },
+    /** stop drawing while hidden (the view stays in the page, so the observer cannot tell) */
+    setAwake(on) {
+      awake = !!on;
+      if (awake) {
+        dirty = true;
+        wake();
+      } else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    },
+    dispose() {
+      disposed = true;
+      if (raf) cancelAnimationFrame(raf);
+      io.disconnect();
+      ro.disconnect();
+      canvas.removeEventListener('webglcontextlost', onLost);
+      lines.forEach((l) => l.g.remove());
+      labelState.forEach((l) => {
+        l.el.classList.remove('is-on');
+        l.el.style.removeProperty('transform');
+      });
+      const geos = new Set();
+      scene.traverse((o) => o.geometry && geos.add(o.geometry));
+      geos.forEach((g) => g.dispose());
+      Object.values(mat).forEach((m) => m.dispose());
+      wallMats.forEach((m) => m.dispose());
+      lineMat.dispose();
+      floorMat.dispose();
+      key.shadow.map?.dispose();
+      textures.forEach((t) => t.dispose());
+      envRT.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    },
+  };
 }
 
 // ==================================================================== textures
@@ -480,19 +601,6 @@ function laminationTexture() {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
-}
-
-function shadowTexture() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const g = c.getContext('2d');
-  const r = g.createRadialGradient(64, 64, 4, 64, 64, 64);
-  r.addColorStop(0, 'rgba(14,26,44,0.75)');
-  r.addColorStop(0.55, 'rgba(14,26,44,0.28)');
-  r.addColorStop(1, 'rgba(14,26,44,0)');
-  g.fillStyle = r;
-  g.fillRect(0, 0, 128, 128);
-  return new THREE.CanvasTexture(c);
 }
 
 /** White enamel plate carrying the KPRS logo (drawn once the logo image has loaded). */

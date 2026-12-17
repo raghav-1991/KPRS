@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import GlassPage from '@/components/layout/GlassPage';
 import { PageHero } from '@/components/page';
-import { BlurText, Eyebrow, SpotlightCard } from '@/components/effects';
+import { BlurText, SpotlightCard } from '@/components/effects';
 import { company } from '@/data/kprs';
 import { banners, contactPage } from '@/data/pages';
 
@@ -87,7 +87,6 @@ export default function ContactPage() {
   return (
     <GlassPage>
       <PageHero
-        eyebrow="Get in touch"
         title="Contact Us"
         highlight={['Us']}
         text={contactPage.enquiryText}
@@ -151,8 +150,7 @@ export default function ContactPage() {
             {/* Form */}
             <div className="col-12 col-lg-7">
               <div className="k-form-card k-panel" data-cue="fadeIn">
-                <Eyebrow>Quick Enquiry</Eyebrow>
-                <BlurText text={contactPage.quoteTitle} className="k-section-title mt-3" highlight={['Quote']} />
+                <BlurText text={contactPage.quoteTitle} className="k-section-title" highlight={['Quote']} />
                 <p className="k-lead mb-4">{contactPage.quoteText}</p>
                 <EnquiryForm />
               </div>

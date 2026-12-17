@@ -1,5 +1,5 @@
 import { clients } from '@/data/kprs';
-import { BlurText, Eyebrow, Marquee } from '@/components/effects';
+import { BlurText, Marquee } from '@/components/effects';
 
 export default function HomeClients() {
   const half = Math.ceil(clients.length / 2);
@@ -9,8 +9,7 @@ export default function HomeClients() {
     <section className="section-lg k-clients">
       <div className="container">
         <div className="k-section-head text-center">
-          <Eyebrow>Trusted by</Eyebrow>
-          <BlurText text="Our Clients" className="k-section-title mt-3" highlight={['Clients']} />
+          <BlurText text="Our Clients" className="k-section-title" highlight={['Clients']} />
           <p className="k-lead mx-auto">Industries, EPC companies, contractors and developers across India and abroad rely on KPRS.</p>
         </div>
       </div>

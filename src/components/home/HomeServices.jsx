@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { company, services } from '@/data/kprs';
-import { BlurText, Eyebrow, ShimmerButton } from '@/components/effects';
+import { BlurText, ShimmerButton } from '@/components/effects';
 import IdCardLanyard from '@/components/ui/IdCardLanyard';
 
 /*
@@ -29,8 +29,7 @@ export default function HomeServices() {
         <div className="container">
           <div className="row g-4 align-items-end k-section-head">
             <div className="col-12 col-lg-6">
-              <Eyebrow>What we offer</Eyebrow>
-              <BlurText text="Our Services" className="k-section-title mt-3 mb-0" highlight={['Services']} />
+              <BlurText text="Our Services" className="k-section-title mb-0" highlight={['Services']} />
             </div>
             <div className="col-12 col-lg-6">
               <p className="k-lead mb-0">

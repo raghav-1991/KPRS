@@ -19,11 +19,11 @@ export default function CertificatePage() {
 
   return (
     <GlassPage>
-      <PageHero eyebrow="Company" title="Certificates" highlight={['Certificates']} text={c.intro} image={moreBanners.certificate} crumb="Certificate" />
+      <PageHero title="Certificates" highlight={['Certificates']} text={c.intro} image={moreBanners.certificate} crumb="Certificate" />
 
       <section className="section-lg">
         <div className="container">
-          <SectionHead eyebrow="Licences & approvals" title="Certified Quality" highlight={['Quality']} center />
+          <SectionHead title="Certified Quality" highlight={['Quality']} center />
           <div className="k-cert-badges" data-cues="slideInUp">
             {[
               { icon: 'bi-patch-check', title: 'BIS / ISI Licensed' },

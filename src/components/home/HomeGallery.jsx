@@ -1,6 +1,6 @@
 import Endless from '@/components/ui/Endless';
 import { useLightbox } from '@/components/ui/Lightbox';
-import { BlurText, Eyebrow, ShimmerButton } from '@/components/effects';
+import { BlurText, ShimmerButton } from '@/components/effects';
 import { homeGallery } from '@/data/morePages';
 
 /**
@@ -15,8 +15,7 @@ export default function HomeGallery() {
     <section className="section-lg k-home-gallery">
       <div className="container">
         <div className="k-section-head text-center">
-          <Eyebrow>Gallery</Eyebrow>
-          <BlurText text="Our Transformers at Work" className="k-section-title mt-3" highlight={['Work']} />
+          <BlurText text="Our Transformers at Work" className="k-section-title" highlight={['Work']} />
           <p className="k-lead mx-auto">A look at KPRS transformers on our shop floor and at customer sites in India and abroad.</p>
         </div>
       </div>

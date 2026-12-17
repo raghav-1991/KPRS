@@ -94,11 +94,11 @@ function ApplicationForm() {
 export default function CareersPage() {
   return (
     <GlassPage>
-      <PageHero eyebrow="Join us" title="Careers" highlight={['Careers']} text={cr.intro} image={moreBanners.careers} />
+      <PageHero title="Careers" highlight={['Careers']} text={cr.intro} image={moreBanners.careers} />
 
       <section className="section-lg">
         <div className="container">
-          <SectionHead eyebrow="Why KPRS" title="Grow With Us" highlight={['Grow']} center />
+          <SectionHead title="Grow With Us" highlight={['Grow']} center />
           <FeatureTiles items={cr.reasons} />
         </div>
       </section>
@@ -106,7 +106,7 @@ export default function CareersPage() {
       <section className="section-box">
         <div className="section-lg k-panel">
           <div className="container">
-            <SectionHead eyebrow="Teams" title="Where You Could Work" highlight={['Work']} center />
+            <SectionHead title="Where You Could Work" highlight={['Work']} center />
             <div className="k-area-grid" data-cues="slideInUp">
               {cr.areas.map((a) => (
                 <SpotlightCard className="k-area-card" key={a.title} tilt>
@@ -127,7 +127,7 @@ export default function CareersPage() {
         <div className="container">
           <div className="row g-4 g-xl-5">
             <div className="col-12 col-lg-5">
-              <SectionHead eyebrow="Openings" title="Current Openings" highlight={['Openings']} className="mb-4" />
+              <SectionHead title="Current Openings" highlight={['Openings']} className="mb-4" />
               <SpotlightCard className="k-openings-card">
                 <span className="k-icon-badge is-orange">
                   <i className="bi bi-briefcase"></i>

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import GlassPage from '@/components/layout/GlassPage';
 import { CtaBand, PageHero, SectionHead } from '@/components/page';
 import { LightboxGallery } from '@/components/page/more';
-import { Eyebrow, FilterTabs, SpotlightCard } from '@/components/effects';
+import { FilterTabs, SpotlightCard } from '@/components/effects';
 import PhotoWheel from '@/components/ui/PhotoWheel';
 import { useLightbox } from '@/components/ui/Lightbox';
 import { galleryPage as gp, galleryWheel, moreBanners } from '@/data/morePages';
@@ -24,12 +24,12 @@ export default function GalleryPage() {
 
   return (
     <GlassPage>
-      <PageHero eyebrow="Gallery" title="Product Gallery" highlight={['Gallery']} text={gp.intro} image={moreBanners.gallery} />
+      <PageHero title="Product Gallery" highlight={['Gallery']} text={gp.intro} image={moreBanners.gallery} />
 
       {/* Featured projects */}
       <section className="section-lg pb-0">
         <div className="container">
-          <SectionHead eyebrow="Featured" title="Recent Projects" highlight={['Projects']} center />
+          <SectionHead title="Recent Projects" highlight={['Projects']} center />
           <div className="k-projects">
             {gp.projects.map((p, i) => (
               <div className="row g-4 align-items-stretch k-project-row" key={p.name} data-cue="slideInUp">
@@ -71,7 +71,6 @@ export default function GalleryPage() {
           onOpen={(it) => lightbox.open({ type: 'image', src: it.full, title: it.title })}
           label="A glimpse of KPRS: photos turning on a wheel">
           <header className="container k-wheel-head">
-            <Eyebrow>A Glimpse</Eyebrow>
             <h2>
               <span>Inside KPRS Transformers.</span>
               <span>Built in Bengaluru since 1992.</span>

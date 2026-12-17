@@ -304,7 +304,6 @@ export const productPages = {
   furnace: {
     title: 'Furnace Duty Transformer',
     highlight: ['Transformer'],
-    eyebrow: 'Products',
     heroText:
       'Built to deliver the very high currents that furnaces need to melt metal – and to survive the short circuits that come with it.',
     image: productFurnace,
@@ -341,7 +340,6 @@ export const productPages = {
   dry: {
     title: 'Dry Type Transformer',
     highlight: ['Transformer'],
-    eyebrow: 'Products',
     heroText: 'Fire-resistant, low-maintenance ‘F’ and ‘H’ class transformers for buildings where safety comes first.',
     image: productDry,
     intro: [
@@ -376,7 +374,6 @@ export const productPages = {
   distribution: {
     title: 'Distribution Transformer',
     highlight: ['Transformer'],
-    eyebrow: 'Products',
     heroText:
       'Oil-filled distribution transformers from 63 kVA to 2500 kVA, supporting efficient power distribution across industrial, commercial and infrastructure applications.',
     image: productDistribution,

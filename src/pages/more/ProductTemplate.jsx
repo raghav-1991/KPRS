@@ -28,7 +28,6 @@ export default function ProductTemplate({ id }) {
     <GlassPage>
       <TransformerHero
         product={id}
-        eyebrow={p.eyebrow}
         title={[words.slice(0, -1).join(' '), words[words.length - 1]]}
         text={p.heroText}
         next="#product-overview"
@@ -46,7 +45,7 @@ export default function ProductTemplate({ id }) {
               </div>
             </div>
             <div className="col-12 col-lg-6">
-              <SectionHead eyebrow="Overview" title={p.title} highlight={p.highlight} className="mb-3" />
+              <SectionHead title={p.title} highlight={p.highlight} className="mb-3" />
               {p.intro.map((t) => (
                 <p className="k-lead" key={t.slice(0, 24)}>
                   {t}
@@ -71,7 +70,7 @@ export default function ProductTemplate({ id }) {
       <section className="section-box">
         <div className="section-lg k-panel">
           <div className="container">
-            <SectionHead eyebrow={p.title} title="Description" highlight={['Description']} center />
+            <SectionHead title="Description" highlight={['Description']} center />
             <div className="k-spec-table" data-cues="fadeIn">
               {p.specs.map((s) => (
                 <div className="k-spec-row" key={s.label}>
@@ -87,7 +86,7 @@ export default function ProductTemplate({ id }) {
       {/* Key features */}
       <section className="section-lg">
         <div className="container">
-          <SectionHead eyebrow={p.title} title="Key Features" highlight={['Features']} center />
+          <SectionHead title="Key Features" highlight={['Features']} center />
           <FeatureTiles items={p.features} />
           {p.applications && (
             <div className="k-app-row" data-cue="fadeIn">
@@ -107,7 +106,7 @@ export default function ProductTemplate({ id }) {
       <section className="section-box">
         <div className="section-lg k-panel">
           <div className="container">
-            <SectionHead eyebrow="Gallery" title={p.title} highlight={p.highlight} center />
+            <SectionHead title={p.title} highlight={p.highlight} center />
             <LightboxGallery items={p.gallery} className={p.gallery.length < 4 ? 'is-few' : ''} />
           </div>
         </div>

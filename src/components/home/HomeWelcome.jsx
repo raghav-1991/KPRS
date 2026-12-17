@@ -1,5 +1,5 @@
 import { welcome } from '@/data/kprs';
-import { BlurText, BorderBeam, Eyebrow, NumberTicker, ShimmerButton } from '@/components/effects';
+import { BlurText, BorderBeam, NumberTicker, ShimmerButton } from '@/components/effects';
 
 export default function HomeWelcome() {
   return (
@@ -38,8 +38,7 @@ export default function HomeWelcome() {
 
           {/* Text */}
           <div className="col-12 col-lg-6">
-            <Eyebrow>{welcome.eyebrow}</Eyebrow>
-            <BlurText text={welcome.title} className="k-section-title mt-3" highlight={['Manufacturing']} />
+            <BlurText text={welcome.title} className="k-section-title" highlight={['Manufacturing']} />
             {welcome.paragraphs.map((p) => (
               <p className="k-lead" key={p.slice(0, 20)} data-cue="fadeIn">
                 {p}

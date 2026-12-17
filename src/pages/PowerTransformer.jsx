@@ -9,7 +9,6 @@ export default function PowerTransformer() {
   return (
     <GlassPage>
       <TransformerHero
-        eyebrow="Products"
         title={['Power', 'Transformer']}
         text="Engineered for high-capacity power applications – up to 50 MVA and up to 220 kV class, custom-built for your project."
         next="#pt-overview"
@@ -27,7 +26,7 @@ export default function PowerTransformer() {
               </div>
             </div>
             <div className="col-12 col-lg-6">
-              <SectionHead eyebrow="Overview" title="Power Transformer" highlight={['Transformer']} className="mb-3" />
+              <SectionHead title="Power Transformer" highlight={['Transformer']} className="mb-3" />
               {pt.intro.map((p) => (
                 <p className="k-lead" key={p.slice(0, 24)}>
                   {p}
@@ -52,7 +51,7 @@ export default function PowerTransformer() {
       <section className="section-box">
         <div className="section-lg k-panel">
           <div className="container">
-            <SectionHead eyebrow="Power Transformer" title="Description" highlight={['Description']} center />
+            <SectionHead title="Description" highlight={['Description']} center />
             <div className="k-spec-table" data-cues="fadeIn">
               {pt.specs.map((s) => (
                 <div className="k-spec-row" key={s.label}>
@@ -68,7 +67,7 @@ export default function PowerTransformer() {
       {/* Accessories */}
       <section className="section-lg">
         <div className="container">
-          <SectionHead eyebrow="Power Transformer" title="Accessories" highlight={['Accessories']} center />
+          <SectionHead title="Accessories" highlight={['Accessories']} center />
           <div className="row g-4" data-cues="slideInUp">
             <div className="col-12 col-lg-6">
               <SpotlightCard className="k-acc-card">
@@ -114,7 +113,7 @@ export default function PowerTransformer() {
       <section className="section-box">
         <div className="section-lg k-panel">
           <div className="container">
-            <SectionHead eyebrow="Gallery" title="Power Transformer" highlight={['Transformer']} center />
+            <SectionHead title="Power Transformer" highlight={['Transformer']} center />
             <div className="k-gallery" data-cues="slideInUp">
               {pt.gallery.map((g) => (
                 <figure className="k-gallery-item" key={g.src}>

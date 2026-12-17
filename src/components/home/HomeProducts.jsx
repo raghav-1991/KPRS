@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { products } from '@/data/kprs';
-import { BlurText, Eyebrow, ShimmerButton } from '@/components/effects';
+import { BlurText, ShimmerButton } from '@/components/effects';
 import FrostedFolderLookbook from '@/components/ui/FrostedFolderLookbook';
 
 /*
@@ -32,8 +32,7 @@ export default function HomeProducts() {
       <div className="section-lg k-panel">
         <div className="container">
           <div className="k-section-head text-center">
-            <Eyebrow>What we make</Eyebrow>
-            <BlurText text="Our Products" className="k-section-title mt-3" highlight={['Products']} />
+            <BlurText text="Our Products" className="k-section-title" highlight={['Products']} />
             <p className="k-lead mx-auto">
               Distribution, power, furnace, solar, dry type and special type transformers – built to each project’s requirements.
             </p>

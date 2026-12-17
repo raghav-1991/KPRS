@@ -9,7 +9,7 @@ import { banners, serviceFeatures, servicesIntro } from '@/data/pages';
 export default function ServicesPage() {
   return (
     <GlassPage>
-      <PageHero eyebrow="Since 1992" title="Services" highlight={['Services']} text={servicesIntro} image={banners.services} />
+      <PageHero title="Services" highlight={['Services']} text={servicesIntro} image={banners.services} />
 
       {/* Services named on services.php */}
       <section className="section-lg">
@@ -34,7 +34,7 @@ export default function ServicesPage() {
       <section className="section-box">
         <div className="section-lg k-panel">
           <div className="container">
-            <SectionHead eyebrow="Services" title="Repairs · AMC" highlight={['AMC']} center />
+            <SectionHead title="Repairs · AMC" highlight={['AMC']} center />
             <div className="k-zigzag">
               {services.map((s, i) => (
                 <article className={`k-zz-item${i % 2 ? ' is-reverse' : ''}`} key={s.title} id={`service-${s.short.toLowerCase()}`}>

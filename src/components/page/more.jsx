@@ -80,7 +80,7 @@ export function OtherProducts({ current }) {
   return (
     <section className="section-lg">
       <div className="container">
-        <SectionHead eyebrow="Products" title="Other Products" highlight={['Products']} center />
+        <SectionHead title="Other Products" highlight={['Products']} center />
         <div className="k-other-products" data-cues="slideInUp">
           {productLinks
             .filter((p) => p.key !== current)

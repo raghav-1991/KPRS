@@ -10,12 +10,12 @@ export default function ClientsPage() {
   const half = Math.ceil(clients.length / 2);
   return (
     <GlassPage>
-      <PageHero eyebrow="Our customers" title="Clients" highlight={['Clients']} text={cp.intro} image={moreBanners.clients} />
+      <PageHero title="Clients" highlight={['Clients']} text={cp.intro} image={moreBanners.clients} />
 
       {/* Marquee rows */}
       <section className="section-lg pb-0">
         <div className="container">
-          <SectionHead eyebrow="Trusted by" title="Powering Our Clients" highlight={['Clients']} center />
+          <SectionHead title="Powering Our Clients" highlight={['Clients']} center />
           <StatTiles stats={cp.stats} className="is-3 mb-5" />
         </div>
         <div className="k-client-marquee">
@@ -39,7 +39,7 @@ export default function ClientsPage() {
       {/* Full logo wall */}
       <section className="section-lg">
         <div className="container">
-          <SectionHead eyebrow="All clients" title="Client Wall" highlight={['Wall']} center />
+          <SectionHead title="Client Wall" highlight={['Wall']} center />
           <div className="k-logo-wall" data-cues="fadeIn">
             {clients.map((c) => (
               <div className="k-logo-cell" key={c.src}>

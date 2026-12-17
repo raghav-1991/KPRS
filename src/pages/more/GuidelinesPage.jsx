@@ -9,7 +9,6 @@ export default function GuidelinesPage() {
   return (
     <GlassPage>
       <PageHero
-        eyebrow="Products"
         title="Standard and Guidelines"
         highlight={['Guidelines']}
         text={gl.intro}
@@ -19,7 +18,7 @@ export default function GuidelinesPage() {
       {/* Three standards */}
       <section className="section-lg">
         <div className="container">
-          <SectionHead eyebrow="Standards" title="Energy Efficient by Design" highlight={['Efficient']} center />
+          <SectionHead title="Energy Efficient by Design" highlight={['Efficient']} center />
           <div className="row g-4" data-cues="slideInUp">
             {gl.standards.map((s, i) => (
               <div className="col-12 col-md-4" key={s.code}>
@@ -51,7 +50,6 @@ export default function GuidelinesPage() {
               </div>
               <div className="col-12 col-lg-6">
                 <SectionHead
-                  eyebrow="Compliance"
                   title="Tested to Standard"
                   highlight={['Standard']}
                   text="All transformers manufactured are subjected to 100% routine testing as per IS 2026 and IS 1180. Test reports and certificates for each KPRS transformer are made available to the customers."

@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
-import { Eyebrow, ShimmerButton } from '@/components/effects';
+import { ShimmerButton } from '@/components/effects';
 import { clients } from '@/data/kprs';
 import logo from '@/assets/images/kprs/logo-300.webp';
 import fallbackPower from '@/assets/images/kprs/power-gallery-25mva.webp';
@@ -18,14 +18,15 @@ import imgTesting from '@/assets/images/kprs/process-testing.webp';
  * Product page motion sections (Power, Furnace Duty, Distribution, Dry Type), adapted from the 21st.dev "Glaze motion landing"
  * (used as a visual / interaction reference only; plain JSX + SCSS, no Tailwind / TypeScript):
  *
- *  <TransformerHero>      hero with a loader, masked title entrance and a 3D power transformer
- *                         (three.js, physics sway, pointer push, part labels)
+ *  <TransformerHero>      hero with a masked title entrance and a 3D transformer (three.js) that is
+ *                         taken apart and put back together in six steps, with leader-line callouts
+ *                         (after the "Inside a power transformer" assembly view)
  *  <ClientTicker>         client-logo marquee that speeds up while the page scrolls
  *  <ProductionTimeline>   a production timeline: stage ruler, two shop lanes, five clips playing
  *                         real KPRS shop-floor photos, a moving playhead; scrolling on lifts the
  *                         clips into the sentence below and back
  *
- * Reduced motion: no loader, a still 3D frame, a still marquee (scrollable row), paused timeline,
+ * Reduced motion: a still 3D frame (steps change only from the step ticks), a still marquee (scrollable row), paused timeline,
  * clips placed without flight. If WebGL is unavailable the hero shows a photo instead.
  * Styles: src/styles/_power-motion.scss
  */
@@ -37,187 +38,160 @@ const prefersReduced = () => typeof window !== 'undefined' && window.matchMedia(
 
 // per product: part labels (anchors in model space, metres; see transformer-models.js), the photo
 // shown if WebGL is unavailable, and the screen-reader description of the 3D model
+// The assembly steps shared by the oil-filled units (labels point at anchors in transformer-models.js)
+const oilSteps = ({ complete, fittings, tank = 'Mild-steel tank', windings = 'Copper windings' }) => [
+  { title: 'The complete machine', labels: complete },
+  { title: 'Cover and fittings', labels: fittings },
+  { title: 'Inside the tank', labels: [{ anchor: 'tank', text: tank }, { anchor: 'active', text: 'Core coil assembly' }] },
+  { title: 'The magnetic core', labels: [{ anchor: 'core', text: 'CRGO core limb' }, { anchor: 'yoke', text: 'Top yoke' }] },
+  { title: windings, labels: [{ anchor: 'winding', text: 'Copper winding' }, { anchor: 'ring', text: 'Pressboard ring' }] },
+  { title: 'Reassembled and tested', labels: [] },
+];
+
+// per product: the photo shown if WebGL is unavailable, the screen-reader description of the 3D
+// model and the six steps it is taken apart and put back together in
 export const PRODUCT_3D = {
   power: {
     fallback: fallbackPower,
-    desc: '3D cut-away model of a KPRS power transformer: CRGO core, copper windings, steel tank, HV and LV porcelain bushings, conservator and radiators.',
-    parts: [
-      { id: 'hv', text: 'HV bushings', at: [0.95, 3.55, 0.05] },
-      { id: 'cons', text: 'Conservator', at: [-0.95, 3.3, -0.4], left: true },
-      { id: 'lv', text: 'LV insulators', at: [-0.9, 2.75, 0.55], left: true },
-      { id: 'core', text: 'CRGO core', at: [-0.55, 1.92, 0.3], left: true },
-      { id: 'cu', text: 'Copper windings', at: [0.18, 1.15, 0.44] },
-      { id: 'rad', text: 'Radiators', at: [2.15, 1.55, 0.66] },
-      { id: 'tank', text: 'Steel tank', at: [1.3, 0.85, 0.76] },
-    ],
+    desc: '3D model of a KPRS power transformer being taken apart and put back together: tank, radiators, conservator and bushings, then the CRGO core and copper windings inside.',
+    steps: oilSteps({
+      complete: [
+        { anchor: 'bushing', text: 'HV bushings' },
+        { anchor: 'conservator', text: 'Oil conservator' },
+        { anchor: 'radiator', text: 'Radiators' },
+      ],
+      fittings: [
+        { anchor: 'cover', text: 'Tank cover' },
+        { anchor: 'lvbush', text: 'LV bushings' },
+        { anchor: 'radiator', text: 'Radiator bank' },
+      ],
+    }),
   },
   furnace: {
     fallback: fallbackFurnace,
-    desc: '3D cut-away model of a KPRS furnace duty transformer: heavy-section copper windings on a CRGO core, steel tank, HV bushings, copper LV bus-bars, conservator with breather and side radiators.',
-    parts: [
-      { id: 'cons', text: 'Conservator', at: [-0.4, 3.12, 0.27], left: true },
-      { id: 'br', text: 'Breather', at: [-0.98, 2.5, 0.06], left: true },
-      { id: 'core', text: 'CRGO core', at: [-0.4, 1.89, 0.15], left: true },
-      { id: 'hv', text: 'HV bushings', at: [0.4, 2.74, -0.32] },
-      { id: 'lv', text: 'LV bus-bars', at: [0.45, 2.66, 0.42] },
-      { id: 'cu', text: 'Copper windings', at: [0.1, 1.25, 0.19] },
-      { id: 'rad', text: 'Radiators', at: [1.05, 1.45, 0.4] },
-    ],
+    desc: '3D model of a KPRS furnace duty transformer being taken apart and put back together: tank, radiators, conservator, HV bushings and LV bus-bars, then the CRGO core and heavy-section copper windings inside.',
+    steps: oilSteps({
+      complete: [
+        { anchor: 'conservator', text: 'Conservator' },
+        { anchor: 'breather', text: 'Silica-gel breather' },
+        { anchor: 'radiator', text: 'Radiators' },
+      ],
+      fittings: [
+        { anchor: 'bushing', text: 'HV bushings' },
+        { anchor: 'lvbar', text: 'LV bus-bars' },
+      ],
+      tank: 'Steel tank',
+      windings: 'Heavy-section windings',
+    }),
   },
   distribution: {
     fallback: fallbackDistribution,
-    desc: '3D cut-away model of a KPRS distribution transformer: CRGO core and copper windings in an oil-filled steel tank, HV and LV cable boxes, conservator and oil temperature indicator.',
-    parts: [
-      { id: 'cons', text: 'Conservator', at: [-0.35, 2.5, 0.04], left: true },
-      { id: 'hvbox', text: 'HV cable box', at: [-0.96, 1.42, 0.36], left: true },
-      { id: 'core', text: 'CRGO core', at: [-0.3, 1.38, 0.13], left: true },
-      { id: 'oti', text: 'Temperature gauge', at: [0.36, 1.56, 0.55] },
-      { id: 'lvbox', text: 'LV cable box', at: [0.94, 1.12, 0.29] },
-      { id: 'cu', text: 'Copper windings', at: [0.08, 0.95, 0.17] },
-      { id: 'tank', text: 'Oil-filled tank', at: [0.72, 0.62, 0.51] },
-    ],
+    desc: '3D model of a KPRS distribution transformer being taken apart and put back together: oil-filled tank, cable boxes, conservator and bushings, then the CRGO core and copper windings inside.',
+    steps: oilSteps({
+      complete: [
+        { anchor: 'conservator', text: 'Conservator' },
+        { anchor: 'oti', text: 'Oil temperature gauge' },
+        { anchor: 'lvbox', text: 'LV cable box' },
+      ],
+      fittings: [
+        { anchor: 'cover', text: 'Tank cover' },
+        { anchor: 'bushing', text: 'HV bushings' },
+      ],
+      tank: 'Oil-filled tank',
+    }),
   },
   dry: {
     fallback: fallbackDry,
-    desc: '3D model of a KPRS dry type transformer: ventilated enclosure with mesh panels showing the cast-resin coils and CRGO core, winding temperature controller and LV cable box.',
-    parts: [
-      { id: 'wtc', text: 'Temperature controller', at: [-0.5, 1.8, 0.69], left: true },
-      { id: 'lvbox', text: 'LV cable box', at: [-1.1, 1.52, 0.38], left: true },
-      { id: 'core', text: 'CRGO core', at: [-0.2, 1.68, 0.15], left: true },
-      { id: 'coil', text: 'Cast resin coils', at: [0.44, 1.2, 0.2] },
-      { id: 'encl', text: 'Ventilated enclosure', at: [0.81, 1.75, 0.45] },
-      { id: 'base', text: 'Base channels', at: [0.45, 0.07, 0.5] },
+    desc: '3D model of a KPRS dry type transformer being taken apart and put back together: ventilated enclosure, temperature controller and LV cable box, then the CRGO core and cast-resin coils inside.',
+    steps: [
+      {
+        title: 'The complete machine',
+        labels: [
+          { anchor: 'encl', text: 'Ventilated enclosure' },
+          { anchor: 'wtc', text: 'Temperature controller' },
+          { anchor: 'lvbox', text: 'LV cable box' },
+        ],
+      },
+      { title: 'Roof and cable box', labels: [{ anchor: 'roof', text: 'Enclosure roof' }, { anchor: 'lvbox', text: 'LV cable box' }] },
+      { title: 'Inside the enclosure', labels: [{ anchor: 'mesh', text: 'Mesh panels' }, { anchor: 'active', text: 'Core coil assembly' }] },
+      { title: 'The magnetic core', labels: [{ anchor: 'core', text: 'CRGO core limb' }, { anchor: 'yoke', text: 'Top yoke' }] },
+      { title: 'Cast-resin coils', labels: [{ anchor: 'winding', text: 'Cast-resin coil' }, { anchor: 'delta', text: 'Copper delta bar' }] },
+      { title: 'Reassembled and tested', labels: [{ anchor: 'base', text: 'Base channels' }] },
     ],
   },
 };
 
-export function TransformerHero({ product = 'power', eyebrow, title = ['Power', 'Transformer'], text, enquiry = '/contact', next = '#pt-overview' }) {
+/**
+ * The 3D assembly view on its own: model, callouts and the step caption (with step ticks and
+ * play / pause unless compact). Used by the product heroes and the home hero slider.
+ * active: while false the view sleeps; each time it turns on, the model starts again from step 1.
+ * The three.js scene loads once the view is first active, or (preload) shortly after the page has loaded.
+ */
+export function TransformerAssembly({ product = 'power', active = true, compact = false, preload = false, className = '' }) {
   const model = PRODUCT_3D[product] || PRODUCT_3D.power;
-  const parts = model.parts;
+  const steps = model.steps;
   const [reduced] = useState(prefersReduced);
-  const [loaderGone, setLoaderGone] = useState(reduced);
   const [mode, setMode] = useState('loading'); // loading | live | fallback
-  const [partsOn, setPartsOn] = useState(false);
+  const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(!reduced);
+  const [started, setStarted] = useState(active);
 
-  const heroRef = useRef(null);
   const canvasRef = useRef(null);
-  const stageRef = useRef(null);
-  const loaderRef = useRef(null);
-  const loaderLineRef = useRef(null);
-  const lineRefs = useRef([]);
-  const fadeRefs = useRef([]);
-  const partRefs = useRef([]);
+  const viewRef = useRef(null);
+  const leadersRef = useRef(null);
+  const apiRef = useRef(null);
+  const activeRef = useRef(active);
+  activeRef.current = active;
 
   useEffect(() => {
-    const hero = heroRef.current;
-    const canvas = canvasRef.current;
-    const stage = stageRef.current;
-    if (!hero || !canvas || !stage) return undefined;
+    if (!preload || started) return undefined;
+    let id = 0;
+    const go = () => (id = window.setTimeout(() => setStarted(true), 1500));
+    if (document.readyState === 'complete') go();
+    else window.addEventListener('load', go, { once: true });
+    return () => {
+      window.removeEventListener('load', go);
+      clearTimeout(id);
+    };
+  }, [preload, started]);
 
+  useEffect(() => {
+    if (active) setStarted(true);
+    const api = apiRef.current;
+    if (!api) return;
+    if (active) api.reset();
+    api.setAwake(active);
+  }, [active]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const view = viewRef.current;
+    if (!started || !canvas || !view) return undefined;
     let disposed = false;
     let api = null;
-    let sceneReady = false;
-    let timeReady = reduced;
-    let exited = false;
-    const tweens = [];
-    const timers = [];
-    const lines = lineRefs.current.filter(Boolean);
-    const fades = fadeRefs.current.filter(Boolean);
-
-    // a long loader only on the first visit in a session
-    let firstVisit = true;
-    try {
-      firstVisit = !sessionStorage.getItem('kprs-pt-hero');
-      sessionStorage.setItem('kprs-pt-hero', '1');
-    } catch {
-      /* storage blocked: keep the default */
-    }
-
-    const entrance = () => {
-      if (disposed) return;
-      api?.start();
-      if (reduced) {
-        setPartsOn(true);
-        return;
-      }
-      tweens.push(gsap.to(lines, { yPercent: 0, duration: 1.2, delay: 0.3, stagger: 0.09, ease: 'expo.out' }));
-      tweens.push(
-        gsap.to(fades, { y: 0, opacity: 1, duration: 1, delay: 0.5, stagger: 0.08, ease: 'expo.out', clearProps: 'transform,opacity' }),
-      );
-      timers.push(window.setTimeout(() => !disposed && setPartsOn(true), 1900));
-    };
-
-    const exit = () => {
-      if (disposed || exited || !sceneReady || !timeReady) return;
-      exited = true;
-      const loader = loaderRef.current;
-      if (reduced || !loader) {
-        setLoaderGone(true);
-        entrance();
-        return;
-      }
-      const tl = gsap.timeline();
-      tweens.push(tl);
-      tl.to(loaderLineRef.current, { yPercent: -110, duration: 0.5, ease: 'expo.in' });
-      tl.to(
-        loader,
-        {
-          clipPath: 'inset(0 0 100% 0)',
-          duration: 0.8,
-          ease: 'expo.inOut',
-          onStart: entrance,
-          onComplete: () => !disposed && setLoaderGone(true),
-        },
-        '-=0.1',
-      );
-    };
-
-    if (!reduced) {
-      gsap.set(lines, { yPercent: 108 });
-      gsap.set(fades, { y: 22, opacity: 0 });
-      if (loaderLineRef.current) {
-        gsap.set(loaderLineRef.current, { yPercent: 110 });
-        // reveal the line once the brand font is ready (or after 700 ms), so it never swaps mid-animation
-        const line = loaderLineRef.current;
-        Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 700))]).then(() => {
-          if (!disposed && line.isConnected) tweens.push(gsap.to(line, { yPercent: 0, duration: 0.7, ease: 'expo.out' }));
-        });
-      }
-      timers.push(
-        window.setTimeout(() => {
-          timeReady = true;
-          exit();
-        }, firstVisit ? 1400 : 500),
-      );
-      // never hold the page behind the loader
-      timers.push(
-        window.setTimeout(() => {
-          sceneReady = true;
-          timeReady = true;
-          exit();
-        }, 6000),
-      );
-    }
+    setMode('loading');
+    setStep(0);
 
     const fail = () => {
       if (disposed) return;
       api?.dispose();
-      api = null;
+      api = apiRef.current = null;
       setMode('fallback');
     };
 
     import('./transformer-scene.js')
       .then(({ createTransformerScene }) => {
-        if (disposed) return;
+        if (disposed) return undefined;
         try {
           api = createTransformerScene({
             canvas,
-            host: hero,
-            stage,
+            view,
+            leaders: leadersRef.current,
+            labels: [...view.querySelectorAll('.k-pth-label')],
             product,
-            labels: parts.map((p, i) => ({ el: partRefs.current[i], at: p.at })),
             logoSrc: logo,
             reducedMotion: reduced,
+            onStep: (i) => !disposed && setStep(i),
             onFail: fail,
           });
         } catch {
@@ -227,48 +201,112 @@ export function TransformerHero({ product = 'power', eyebrow, title = ['Power', 
           setMode('fallback');
           return undefined;
         }
-        return api.ready.then(() => {
-          if (disposed || !api) return;
-          setMode('live');
-          if (exited) api.start(); // the failsafe already opened the page
-        });
+        apiRef.current = api;
+        api.setAwake(activeRef.current);
+        return api.ready.then(() => !disposed && api && setMode('live'));
       })
-      .catch(() => !disposed && setMode('fallback'))
-      .finally(() => {
-        sceneReady = true;
-        exit();
-      });
+      .catch(() => !disposed && setMode('fallback'));
 
     return () => {
       disposed = true;
-      timers.forEach(clearTimeout);
-      tweens.forEach((t) => t.kill());
       api?.dispose();
+      apiRef.current = null;
     };
-  }, [reduced, product, parts]);
+  }, [reduced, product, started]);
+
+  const togglePlay = () => {
+    const on = !playing;
+    setPlaying(on);
+    apiRef.current?.setPlaying(on);
+  };
+  const hold = (on) => apiRef.current?.setHold(on);
+  const total = String(steps.length).padStart(2, '0');
 
   return (
-    <section className={`k-pth is-${mode}`} ref={heroRef} aria-labelledby="pth-title">
-      <canvas className="k-pth-canvas" ref={canvasRef} aria-hidden="true" />
-
-      <div className={`k-pth-parts ${partsOn && mode === 'live' ? 'is-on' : ''}`} aria-hidden="true">
-        {parts.map((p, i) => (
-          <span className={`k-pth-part ${p.left ? 'is-left' : ''}`} key={p.id} ref={(el) => (partRefs.current[i] = el)} style={{ '--i': i }}>
-            <span className="k-pth-part-tag">{p.text}</span>
-          </span>
-        ))}
+    <div className={`k-pth-stage is-${mode}${compact ? ' is-compact' : ''} ${className}`}>
+      <div
+        className="k-pth-view"
+        ref={viewRef}
+        role="img"
+        aria-label={model.desc}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && hold(true)}
+        onPointerLeave={() => hold(false)}
+      >
+        <canvas className="k-pth-canvas" ref={canvasRef} aria-hidden="true" />
+        <svg className="k-pth-leaders" ref={leadersRef} aria-hidden="true" />
+        {steps.flatMap((s, i) =>
+          s.labels.map((l) => (
+            <span className="k-pth-label" data-step={i} data-anchor={l.anchor} key={`${i}-${l.anchor}`} aria-hidden="true">
+              {l.text}
+            </span>
+          )),
+        )}
+        {mode === 'fallback' && <img className="k-pth-fallback" src={model.fallback} alt="" />}
+        {mode === 'loading' && !compact && <p className="k-pth-loading">Loading model…</p>}
       </div>
 
-      {!loaderGone && (
-        <div className="k-pth-loader" ref={loaderRef} aria-hidden="true">
-          <p>
-            <span ref={loaderLineRef}>
-              Powering progress <em>since 1992.</em>
+      {mode !== 'fallback' && (
+        <div className="k-pth-meta">
+          <span className="k-pth-step">
+            <span className="k-pth-no">
+              {String(step + 1).padStart(2, '0')}
+              <i>/ {total}</i>
             </span>
-          </p>
+            <b>{steps[step]?.title}</b>
+          </span>
+          {!compact && (
+            <span className="k-pth-controls">
+              <span className="k-pth-ticks">
+                {steps.map((s, i) => (
+                  <button
+                    type="button"
+                    key={s.title}
+                    className={i === step ? 'is-on' : ''}
+                    onClick={() => apiRef.current?.goTo(i)}
+                    aria-label={`Step ${i + 1}: ${s.title}`}
+                    aria-current={i === step ? 'step' : undefined}
+                  />
+                ))}
+              </span>
+              {!reduced && (
+                <button type="button" className="k-pth-play" onClick={togglePlay} aria-label={playing ? 'Pause the model' : 'Play the model'}>
+                  <i className={`bi ${playing ? 'bi-pause-fill' : 'bi-play-fill'}`} aria-hidden="true"></i>
+                </button>
+              )}
+            </span>
+          )}
+          {!compact && (
+            <span className="k-pth-note">
+              <b>Illustrative model</b> · not to scale
+            </span>
+          )}
         </div>
       )}
+    </div>
+  );
+}
 
+export function TransformerHero({ product = 'power', title = ['Power', 'Transformer'], text, enquiry = '/contact', next = '#pt-overview' }) {
+  const [reduced] = useState(prefersReduced);
+  const lineRefs = useRef([]);
+  const fadeRefs = useRef([]);
+
+  // title entrance
+  useEffect(() => {
+    if (reduced) return undefined;
+    const lines = lineRefs.current.filter(Boolean);
+    const fades = fadeRefs.current.filter(Boolean);
+    gsap.set(lines, { yPercent: 108 });
+    gsap.set(fades, { y: 22, opacity: 0 });
+    const tweens = [
+      gsap.to(lines, { yPercent: 0, duration: 1.2, delay: 0.15, stagger: 0.09, ease: 'expo.out' }),
+      gsap.to(fades, { y: 0, opacity: 1, duration: 1, delay: 0.3, stagger: 0.08, ease: 'expo.out', clearProps: 'transform,opacity' }),
+    ];
+    return () => tweens.forEach((t) => t.kill());
+  }, [reduced]);
+
+  return (
+    <section className="k-pth" aria-labelledby="pth-title">
       <div className="container k-pth-inner">
         <div className="k-pth-copy">
           <nav className="k-crumbs" aria-label="Breadcrumb" ref={(el) => (fadeRefs.current[0] = el)}>
@@ -279,9 +317,6 @@ export function TransformerHero({ product = 'power', eyebrow, title = ['Power', 
             <i className="bi bi-chevron-right k-crumbs-sep" aria-hidden="true"></i>
             <span aria-current="page">{title.join(' ')}</span>
           </nav>
-          <div className="mt-4" ref={(el) => (fadeRefs.current[1] = el)}>
-            <Eyebrow>{eyebrow}</Eyebrow>
-          </div>
           <h1 className="k-page-title k-pth-title" id="pth-title">
             {title.map((word, i) => (
               <span className="k-pth-mask" key={word}>
@@ -303,19 +338,7 @@ export function TransformerHero({ product = 'power', eyebrow, title = ['Power', 
           </div>
         </div>
 
-        <div
-          className="k-pth-stage"
-          ref={stageRef}
-          role="img"
-          aria-label={model.desc}
-        >
-          {mode === 'fallback' && <img className="k-pth-fallback" src={model.fallback} alt="" />}
-          {mode === 'live' && !reduced && (
-            <p className="k-pth-hint" aria-hidden="true">
-              <i className="bi bi-hand-index"></i> Move across the transformer to swing it
-            </p>
-          )}
-        </div>
+        <TransformerAssembly product={product} />
       </div>
     </section>
   );
@@ -323,7 +346,7 @@ export function TransformerHero({ product = 'power', eyebrow, title = ['Power', 
 
 // ====================================================================== client ticker
 
-export function ClientTicker({ eyebrow = 'Trusted by', items = clients }) {
+export function ClientTicker({ label = 'Trusted by', items = clients }) {
   const marqueeRef = useRef(null);
   const trackRef = useRef(null);
   const listRef = useRef(null);
@@ -385,12 +408,7 @@ export function ClientTicker({ eyebrow = 'Trusted by', items = clients }) {
     ));
 
   return (
-    <section className="k-pt-ticker" aria-labelledby="pt-ticker-title">
-      <div className="container">
-        <h2 className="k-pt-ticker-cap" id="pt-ticker-title">
-          <Eyebrow>{eyebrow}</Eyebrow>
-        </h2>
-      </div>
+    <section className="k-pt-ticker" aria-label={label}>
       <div className={`k-pt-ticker-marquee ${reduced ? 'is-still' : ''}`} ref={marqueeRef}>
         <div className="k-pt-ticker-track" ref={trackRef}>
           <div className="k-pt-ticker-list" ref={listRef}>
@@ -425,7 +443,6 @@ const CLIPS = [
 ];
 
 export function ProductionTimeline({
-  eyebrow = 'How it is built',
   heading = 'From copper to a tested transformer',
   stages = STAGES,
   sentence = SENTENCE,
@@ -628,8 +645,7 @@ export function ProductionTimeline({
     <section className={`section-lg k-pt-timeline ${landed ? 'is-landed' : ''}`} ref={sectionRef} aria-labelledby="pt-timeline-title">
       <div className="container">
         <div className="k-section-head text-center">
-          <Eyebrow>{eyebrow}</Eyebrow>
-          <h2 className="k-section-title mt-3" id="pt-timeline-title">
+          <h2 className="k-section-title" id="pt-timeline-title">
             {heading}
           </h2>
         </div>
