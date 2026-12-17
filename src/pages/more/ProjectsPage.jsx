@@ -13,7 +13,7 @@ export default function ProjectsPage() {
 
       <section className="section-lg">
         <div className="container">
-          <SectionHead title="Recent Projects" highlight={['Projects']} center />
+          <SectionHead title="Projects" highlight={['Projects']} center />
           <div className="k-projects">
             {gp.projects.map((p, i) => (
               <div className="row g-4 align-items-stretch k-project-row" key={p.name} data-cue="slideInUp">

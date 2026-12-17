@@ -1,11 +1,14 @@
 // -------------------------------------------------------------
 // Sticky social widget (components/layout/SocialDock.jsx): glass strip on the right edge,
-// brand-coloured icons with a sliding name tag; WhatsApp is always green and gently pulses.
+// icons in their own brand colours (a light brand tint on hover) with a sliding name tag;
+// WhatsApp is always green and gently pulses.
+// Rules sit under :is(body, .theme-light) so they outrank the theme's
+// `.theme-light a:not([class*="button"])` link colour (otherwise the icons turn black).
 // -------------------------------------------------------------
 
 $sd-brands: (
   facebook: #1877f2,
-  x: #0f1419,
+  x: #000000,
   linkedin: #0a66c2,
   instagram: #d62976,
   whatsapp: #25d366,
@@ -17,7 +20,7 @@ $sd-ease: cubic-bezier(0.16, 1, 0.3, 1);
 @keyframes k-sd-in-m { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
 @keyframes k-sd-pulse { 0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55); } 70%, 100% { box-shadow: 0 0 0 12px rgba(37, 211, 102, 0); } }
 
-.k-social-dock {
+:is(body, .theme-light) .k-social-dock {
   position: fixed;
   z-index: 980; // below the header menus and popups
   right: 14px;
@@ -57,28 +60,34 @@ $sd-ease: cubic-bezier(0.16, 1, 0.3, 1);
     font-size: 1.12rem;
     text-decoration: none;
     box-shadow: 0 4px 12px -6px rgba(10, 26, 51, 0.35);
-    transition: transform 0.35s $sd-ease, background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+    transition: transform 0.35s $sd-ease, background 0.3s ease, box-shadow 0.3s ease;
     i { transition: transform 0.35s $sd-ease; }
     &:hover, &:focus-visible {
       transform: scale(1.1);
-      background: var(--sd-c);
-      color: white;
-      box-shadow: 0 10px 22px -8px var(--sd-c);
+      background: var(--sd-t);
+      color: var(--sd-c); // icon keeps its brand colour
+      box-shadow: inset 0 0 0 1.5px var(--sd-c), 0 10px 22px -10px var(--sd-c);
       i { transform: rotate(-8deg) scale(1.05); }
       .k-social-tip { opacity: 1; transform: translate(0, -50%); }
     }
     &:focus-visible { outline: 2px solid var(--sd-c); outline-offset: 3px; }
   }
   @each $name, $c in $sd-brands {
-    .is-#{$name} a { --sd-c: #{$c}; }
+    .is-#{$name} a { --sd-c: #{$c}; --sd-t: #{rgba($c, 0.12)}; }
   }
-  .is-instagram a:hover, .is-instagram a:focus-visible { background: $sd-instagram; }
+  // Instagram: the gradient logo colours on the glyph itself
+  .is-instagram a i::before {
+    background: $sd-instagram;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
   .is-whatsapp a {
     background: #25d366;
     color: white;
     font-size: 1.3rem;
     animation: k-sd-pulse 2.4s 1.6s ease-out infinite;
-    &:hover, &:focus-visible { background: #1ebe5b; animation: none; }
+    &:hover, &:focus-visible { background: #1ebe5b; color: white; box-shadow: 0 10px 22px -8px #25d366; animation: none; }
   }
 
   // name tag, slides out to the left on hover / focus
@@ -168,8 +177,8 @@ $sd-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .k-social-dock { animation: none; }
-  .k-social-dock .is-whatsapp a { animation: none; }
+  :is(body, .theme-light) .k-social-dock { animation: none; }
+  :is(body, .theme-light) .k-social-dock .is-whatsapp a { animation: none; }
 }
 
 @media print { .k-social-dock { display: none; } }
