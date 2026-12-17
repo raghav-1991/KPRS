@@ -1,29 +1,55 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BlurText } from '@/components/effects';
 import useInView from '@/hooks/useInView';
-import { MAP_W, MAP_H, mapPoint, landPath, servedPaths, INSET_W, INSET_H, insetPoint, insetLand, insetIndia } from '@/data/projectsMap';
+import { MAP_W, MAP_H, mapPoint, landPath, servedPaths } from '@/data/projectsMap';
 import { projectRegions } from '@/data/projectSites';
 
 /*
  * Projects map – where KPRS transformers work (layout after the "Global presence" map on
- * moldtekengineering.com): a world map (cropped around India) with the countries we have delivered to
- * shaded, pulsing dots, arcs from the Bengaluru factory and a grouped list on the right. The Karnataka
- * sites are too close together at world scale, so they sit in a big zoomed inset in the Indian Ocean,
- * joined to India by magnifier lines.
+ * moldtekengineering.com): Africa, Europe, Asia and Australia with the countries we have delivered to
+ * shaded, pulsing dots, arcs from the Bengaluru factory and a grouped list on the right.
  * One site is "active" at a time: it cycles on its own and follows hover / focus on the list or a dot.
  */
 
 const CYCLE = 2600; // ms per site
-// zoomed Karnataka inset, in world-map units (open Indian Ocean, between Madagascar and Australia)
-// it may hang below the map edge (the stage leaves room for it)
-const BOX = { x: 575, y: 228, w: 210, h: 210 };
-const OVERHANG = Math.max(0, BOX.y + BOX.h - MAP_H); // map units below the map
-// the area the inset shows (same bounds as the inset map data: lon 72…81, lat 10…19)
-const AREA = { nw: mapPoint(19, 72), se: mapPoint(10, 81) };
-const inInset = (s) => s.lat >= 10 && s.lat <= 19 && s.lon >= 72 && s.lon <= 81;
+const GAP_HQ = 15; // map units kept between the factory dot and a nearby site
+const GAP = 11; // ... and between two nearby sites
 
 const fmt = (v, pos, neg) => `${Math.abs(v).toFixed(2)}°${v >= 0 ? pos : neg}`;
 const pctOf = ([x, y], w, h) => ({ left: `${(x / w) * 100}%`, top: `${(y / h) * 100}%` });
+
+// The Karnataka sites lie a few map units apart: nudge them apart (the factory stays put) so every dot
+// can be seen and hovered. Only display positions change; the list shows the real coordinates.
+function spread(sites) {
+  const pts = sites.map((s) => ({ s, x: s.xy[0], y: s.xy[1], fixed: s.kind === 'hq' }));
+  for (let n = 0; n < 60; n += 1) {
+    for (let i = 0; i < pts.length; i += 1) {
+      for (let j = i + 1; j < pts.length; j += 1) {
+        const a = pts[i];
+        const b = pts[j];
+        const pinned = a.fixed || b.fixed;
+        const min = pinned ? GAP_HQ : GAP;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const d = Math.hypot(dx, dy) || 0.01;
+        if (d < min) {
+          const push = (min - d) / (pinned ? 1 : 2);
+          const ux = dx / d;
+          const uy = dy / d;
+          if (!a.fixed) {
+            a.x -= ux * push;
+            a.y -= uy * push;
+          }
+          if (!b.fixed) {
+            b.x += ux * push;
+            b.y += uy * push;
+          }
+        }
+      }
+    }
+  }
+  return pts.map((p) => ({ ...p.s, xy: [p.x, p.y] }));
+}
 
 // arc between two points: a quadratic curve bowed upwards, bulge grows with distance
 function arcPath([x1, y1], [x2, y2], min = 10) {
@@ -32,14 +58,14 @@ function arcPath([x1, y1], [x2, y2], min = 10) {
   return `M${x1.toFixed(1)},${y1.toFixed(1)} Q${((x1 + x2) / 2).toFixed(1)},${((y1 + y2) / 2 - bulge).toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
 }
 
-function Arc({ d, on, i, spark = 4 }) {
+function Arc({ d, on, i }) {
   return (
     <g className={`k-pmap-arc${on ? ' is-active' : ''}`} style={{ '--i': i }}>
       <path className="k-pmap-arc-base" d={d} pathLength="1" />
       {on && (
         <>
           <path className="k-pmap-arc-hot" d={d} pathLength="1" />
-          <circle className="k-pmap-spark" r={spark}>
+          <circle className="k-pmap-spark" r="4">
             <animateMotion dur="1.4s" repeatCount="indefinite" path={d} />
           </circle>
         </>
@@ -48,12 +74,12 @@ function Arc({ d, on, i, spark = 4 }) {
   );
 }
 
-function Dot({ s, i, on, pos, pick, release }) {
+function Dot({ s, i, on, pick, release }) {
   return (
     <button
       type="button"
-      className={`k-pmap-dot is-${s.kind}${on ? ' is-active' : ''}`}
-      style={{ ...pos, '--i': i }}
+      className={`k-pmap-dot is-${s.kind}${s.near ? ' is-near' : ''}${on ? ' is-active' : ''}`}
+      style={{ ...pctOf(s.xy, MAP_W, MAP_H), '--i': i }}
       onMouseEnter={() => pick(s.name)}
       onFocus={() => pick(s.name)}
       onBlur={release}
@@ -67,14 +93,12 @@ function Dot({ s, i, on, pos, pick, release }) {
 export default function HomeProjectsMap() {
   const [ref, inView] = useInView({ threshold: 0.2 });
   const sites = useMemo(
-    () =>
-      projectRegions.flatMap((r) =>
-        r.sites.map((s) => ({ ...s, region: r.region, xy: mapPoint(s.lat, s.lon), inset: inInset(s) ? insetPoint(s.lat, s.lon) : null })),
-      ),
+    () => spread(projectRegions.flatMap((r) => r.sites.map((s) => ({ ...s, region: r.region, near: r.region === 'India', xy: mapPoint(s.lat, s.lon) })))),
     [],
   );
   const hq = sites.find((s) => s.kind === 'hq');
   const targets = sites.filter((s) => s !== hq);
+  const overseas = targets.filter((s) => !s.near); // arcs only where the distance reads at this scale
   const [active, setActive] = useState(targets[0].name);
   const [hold, setHold] = useState(false);
 
@@ -95,8 +119,6 @@ export default function HomeProjectsMap() {
   };
   const release = () => setHold(false);
   const current = sites.find((s) => s.name === active);
-  const world = targets.filter((s) => !s.inset); // overseas sites: drawn on the world map
-  const local = sites.filter((s) => s.inset); // Karnataka sites (incl. HQ): drawn in the inset
 
   return (
     <section className={`section-lg k-pmap${inView ? ' is-in' : ''}`} ref={ref}>
@@ -116,7 +138,7 @@ export default function HomeProjectsMap() {
         <div className="row g-4 g-xl-5 align-items-center">
           {/* Map (wide: 9 of 12 columns) */}
           <div className="col-12 col-lg-8 col-xxl-9">
-            <div className="k-pmap-stage" onMouseLeave={release} style={{ paddingBottom: `${((OVERHANG + 8) / MAP_W) * 100}%` }}>
+            <div className="k-pmap-stage" onMouseLeave={release}>
               <div className="k-pmap-map">
                 <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className="k-pmap-svg" aria-hidden="true">
                   <defs>
@@ -132,7 +154,7 @@ export default function HomeProjectsMap() {
 
                   {/* graticule every 30° */}
                   <g className="k-pmap-grid">
-                    {Array.from({ length: 10 }, (_, i) => -90 + i * 30).map((lon) => {
+                    {[0, 30, 60, 90, 120, 150].map((lon) => {
                       const [x] = mapPoint(0, lon);
                       return <line key={`v${lon}`} x1={x} y1="0" x2={x} y2={MAP_H} />;
                     })}
@@ -147,68 +169,23 @@ export default function HomeProjectsMap() {
                     <path key={name} className="k-pmap-served" d={d} />
                   ))}
 
-                  {/* magnifier: the Karnataka area on the map, joined to the inset */}
-                  <g className="k-pmap-zoom">
-                    <rect x={AREA.nw[0]} y={AREA.nw[1]} width={AREA.se[0] - AREA.nw[0]} height={AREA.se[1] - AREA.nw[1]} rx="2" />
-                    <line x1={AREA.nw[0]} y1={AREA.se[1]} x2={BOX.x} y2={BOX.y} />
-                    <line x1={AREA.se[0]} y1={AREA.se[1]} x2={BOX.x + BOX.w} y2={BOX.y} />
-                  </g>
-
                   {/* arcs from the factory to the overseas sites */}
-                  {world.map((s, i) => (
+                  {overseas.map((s, i) => (
                     <Arc key={s.name} d={arcPath(hq.xy, s.xy, 14)} on={s.name === active} i={i} />
                   ))}
 
-                  {current && !current.inset && (
-                    <circle className="k-pmap-halo" cx={current.xy[0]} cy={current.xy[1]} r="30" fill="url(#k-pmap-glow)" />
-                  )}
+                  {current && <circle className="k-pmap-halo" cx={current.xy[0]} cy={current.xy[1]} r={current.near ? 16 : 30} fill="url(#k-pmap-glow)" />}
                 </svg>
               </div>
 
-              {/* overlay in map coordinates (not faded at the edges): dots, inset, card */}
+              {/* overlay in map coordinates (not faded at the edges): dots and card */}
               <div className="k-pmap-layer" style={{ aspectRatio: `${MAP_W} / ${MAP_H}` }}>
-                {/* world dots: the factory and the overseas sites */}
-                {[hq, ...world].map((s, i) => (
-                  <Dot key={s.name} s={s} i={i} on={s.name === active} pos={pctOf(s.xy, MAP_W, MAP_H)} pick={pick} release={release} />
+                {/* the factory last, so it sits on top of the Karnataka cluster */}
+                {[...targets, hq].map((s, i) => (
+                  <Dot key={s.name} s={s} i={i} on={s.name === active} pick={pick} release={release} />
                 ))}
 
-                {/* zoomed Karnataka inset */}
-                <div
-                  className="k-pmap-inset"
-                  style={{
-                    left: `${(BOX.x / MAP_W) * 100}%`,
-                    top: `${(BOX.y / MAP_H) * 100}%`,
-                    width: `${(BOX.w / MAP_W) * 100}%`,
-                    height: `${(BOX.h / MAP_H) * 100}%`,
-                  }}
-                >
-                  <svg viewBox={`0 0 ${INSET_W} ${INSET_H}`} className="k-pmap-svg" aria-hidden="true">
-                    <path className="k-pmap-land" d={insetLand} />
-                    <path className="k-pmap-served" d={insetIndia} />
-                    {local
-                      .filter((s) => s !== hq)
-                      .map((s, i) => (
-                        <Arc key={s.name} d={arcPath(hq.inset, s.inset, 12)} on={s.name === active} i={i} spark={5} />
-                      ))}
-                    {current?.inset && (
-                      <circle className="k-pmap-halo" cx={current.inset[0]} cy={current.inset[1]} r="42" fill="url(#k-pmap-glow)" />
-                    )}
-                  </svg>
-                  {local.map((s, i) => (
-                    <Dot
-                      key={s.name}
-                      s={s}
-                      i={i + 3}
-                      on={s.name === active}
-                      pos={pctOf(s.inset, INSET_W, INSET_H)}
-                      pick={pick}
-                      release={release}
-                    />
-                  ))}
-                  <span className="k-pmap-inset-cap">Karnataka, India</span>
-                </div>
-
-                {/* info card of the active site */}
+                {/* info card of the active site (open Indian Ocean) */}
                 {current && (
                   <div className={`k-pmap-label is-${current.kind}`} aria-live="polite">
                     <small>{current.region}</small>

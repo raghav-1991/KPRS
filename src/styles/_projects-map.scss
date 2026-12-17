@@ -74,36 +74,6 @@ $pm-ease: cubic-bezier(0.16, 1, 0.3, 1);
     filter: drop-shadow(0 0 4px rgba(248, 60, 5, 0.8));
   }
   .k-pmap-halo { pointer-events: none; }
-  // magnifier: Karnataka area on the world map + lines to the inset
-  .k-pmap-zoom {
-    rect { fill: rgba(4, 73, 169, 0.08); stroke: $pm-blue; stroke-width: 1; }
-    line { stroke: rgba(4, 73, 169, 0.45); stroke-width: 0.8; stroke-dasharray: 3 3; }
-  }
-  // zoomed Karnataka inset (big, so the Indian sites read clearly)
-  .k-pmap-inset {
-    position: absolute;
-    z-index: 2;
-    border: 1px solid rgba(4, 73, 169, 0.35);
-    border-radius: 14px;
-    background: linear-gradient(160deg, #f8fbff, #eef4fc);
-    box-shadow: 0 18px 40px -18px rgba(10, 26, 51, 0.45), inset 0 0 0 4px rgba(255, 255, 255, 0.7);
-    > svg { border-radius: 14px; overflow: hidden; }
-    .k-pmap-dot { z-index: 3; }
-  }
-  .k-pmap-inset-cap {
-    position: absolute;
-    right: 10px;
-    bottom: 8px;
-    padding: 2px 8px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.85);
-    font-size: 0.66rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: $pm-blue;
-    pointer-events: none;
-  }
 
   &.is-in .k-pmap-arc-base { animation: k-pmap-draw 1.4s $pm-ease both; animation-delay: calc(0.5s + var(--i) * 0.12s); }
 
@@ -131,6 +101,10 @@ $pm-ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
     &.is-active { width: 18px; height: 18px; box-shadow: 0 0 0 5px rgba(248, 60, 5, 0.18), 0 3px 10px rgba(248, 60, 5, 0.45); }
     &.is-client.is-active { box-shadow: 0 0 0 5px rgba(4, 73, 169, 0.16), 0 3px 10px rgba(4, 73, 169, 0.45); }
+    // Karnataka cluster: smaller dots around the factory (which stays on top)
+    &.is-near { width: 10px; height: 10px; border-width: 1.5px; }
+    &.is-near.is-active { z-index: 3; width: 14px; height: 14px; border-width: 2px; }
+    &.is-hq { z-index: 4; width: 16px; height: 16px; box-shadow: 0 0 0 3px rgba(4, 73, 169, 0.18), 0 3px 10px rgba(4, 73, 169, 0.45); }
     &:focus-visible { outline: 2px solid $pm-blue; outline-offset: 3px; }
   }
   &.is-in .k-pmap-dot { animation: k-pmap-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(0.2s + var(--i) * 0.08s); }
@@ -164,9 +138,10 @@ $pm-ease: cubic-bezier(0.16, 1, 0.3, 1);
     box-shadow: 0 14px 30px -14px rgba(10, 26, 51, 0.4);
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
-    left: 3%;
-    bottom: 8%;
-    width: min(26%, 280px);
+    // open Indian Ocean, between Madagascar and Australia
+    left: 42%;
+    bottom: 10%;
+    width: min(25%, 270px);
     pointer-events: none;
     &.is-client, &.is-hq { border-left-color: $pm-blue; }
     small { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #8a929c; }
@@ -249,11 +224,13 @@ $pm-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
 
   @include breakpoint-less(md) {
-    .k-pmap-label, .k-pmap-inset, .k-pmap-zoom { display: none; } // phones: the list carries the details
+    .k-pmap-label { display: none; } // phones: the list carries the details
     // smaller dots so the Karnataka cluster stays readable on a narrow map
     .k-pmap-dot { width: 8px; height: 8px; border-width: 1.5px; }
     .k-pmap-dot.is-hq { width: 12px; height: 12px; border-width: 2px; box-shadow: 0 0 0 3px rgba(4, 73, 169, 0.18); }
     .k-pmap-dot.is-active { width: 12px; height: 12px; }
+    .k-pmap-dot.is-near { width: 6px; height: 6px; border-width: 1px; }
+    .k-pmap-dot.is-near.is-active { width: 9px; height: 9px; }
     .k-pmap-ping { display: none; }
   }
 }
